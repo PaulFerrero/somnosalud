@@ -173,7 +173,7 @@ Detalle completo en ``[Vault Pampa Labs]` docs/vault/clinical/somnosalud/ANALISI
 
 ## Equipo
 
-- **Dr. Pablo Ferrero** (MN 119.783) — Director Sleep Lab IFN, owner clínico
+- **Dr. Pablo Ferrero** (MN 119.738) — Director Sleep Lab IFN, owner clínico
 - **Jorge Leporace** — Pampa Labs founder, partner técnico
 - **Pampa Labs Cowork (Claude)** — IA assistant técnico
 
