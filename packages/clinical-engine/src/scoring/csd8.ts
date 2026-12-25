@@ -1,0 +1,49 @@
+/**
+ * CSD-8 — Cuestionario SomnoSalud de Descanso
+ * Instrumento propio, NO validado: cortes provisorios, pendientes de firma médica.
+ * No alimenta el fenotipo ni el riesgo (siguen usando ISI hasta que se definan los cortes).
+ */
+
+export const CSD8_STEM = 'Pensá en los últimos 7 días. ¿Cuántas noches o días te pasó cada una de estas cosas?';
+
+export const CSD8_OPTIONS = [
+  { value: 0, label: 'Nunca' },
+  { value: 1, label: '1 o 2' },
+  { value: 2, label: '3 o 4' },
+  { value: 3, label: '5 a 7' },
+];
+
+export const CSD8_ITEMS = [
+  { number: 1, text: 'Me acosté con intención de dormir y el sueño tardó más de media hora en llegar.' },
+  { number: 2, text: 'Me desperté durante la noche y me costó volver a dormirme.' },
+  { number: 3, text: 'Abrí los ojos antes de la hora prevista y ya no pude seguir durmiendo.' },
+  { number: 4, text: 'Me levanté sintiendo que no había descansado.' },
+  { number: 5, text: 'Durante el día me faltó energía o me venció el cansancio.' },
+  { number: 6, text: 'Me costó concentrarme, recordar cosas o rendir en lo mío.' },
+  { number: 7, text: 'Estuve irritable, sensible o con poca paciencia por haber dormido mal.' },
+  { number: 8, text: 'Me preocupó de antemano cómo iba a dormir esa noche.' },
+];
+
+const BANDS = [
+  { max: 6, label: 'Sin problema relevante' },
+  { max: 12, label: 'Dificultad leve' },
+  { max: 18, label: 'Dificultad moderada' },
+  { max: 24, label: 'Dificultad marcada' },
+];
+
+export function scoreCSD8(responses: number[], overThreeMonths: boolean) {
+  if (responses.length !== 8 || !responses.every((v) => Number.isInteger(v) && v >= 0 && v <= 3)) {
+    throw new Error('CSD-8 requiere 8 respuestas enteras entre 0 y 3');
+  }
+  const totalScore = responses.reduce((a, b) => a + b, 0);
+  const chronicityFlag =
+    overThreeMonths &&
+    responses.slice(0, 3).some((v) => v >= 2) &&
+    responses.slice(3, 7).some((v) => v >= 1);
+  return {
+    totalScore,
+    label: BANDS.find((b) => totalScore <= b.max)!.label,
+    chronicityFlag,
+    validated: false as const,
+  };
+}
