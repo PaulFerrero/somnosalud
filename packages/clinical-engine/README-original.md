@@ -1,5 +1,7 @@
 # SomnoSalud Clinical Engine v1.0.0
 
+> **DOCUMENTO HISTÓRICO (README de la importación original).** No refleja el motor actual. Cambios vigentes (decisiones del Dr. Ferrero, 25-26/12/2026): el ISI fue reemplazado por el CSD-8 (`src/scoring/csd8.ts`); la melatonina de la app se indica solo en trastornos circadianos y en mayores de 55 años, 4 mg, 3 horas antes de acostarse (PMID 38888087), y no se indica en parasomnias (sonambulismo, terrores, RBD) ni según genotipo. Fuente vigente: `src/references.ts` y `README.md`.
+
 Motor de lógica clínica **verificable** para evaluación integral de trastornos del sueño.
 
 Cada algoritmo, punto de corte y recomendación está respaldado por publicaciones científicas indexadas con DOI/PMID verificables.
@@ -15,7 +17,7 @@ somnosalud-clinical-engine/
 │   ├── types.ts                 # Interfaces compartidas
 │   ├── references.ts            # Base de datos de referencias científicas
 │   ├── scoring/                 # Instrumentos validados
-│   │   ├── isi.ts               # Insomnia Severity Index
+│   │   ├── isi.ts               # [HISTÓRICO: eliminado; reemplazado por csd8.ts]
 │   │   ├── ess.ts               # Epworth Sleepiness Scale
 │   │   ├── stop-bang.ts         # STOP-BANG (riesgo AOS)
 │   │   ├── phq9.ts             # Patient Health Questionnaire-9
@@ -56,7 +58,7 @@ Este módulo es **100% independiente del front-end**. Puede ser consumido por Lo
 
 | Instrumento | Función | Referencia |
 |---|---|---|
-| ISI | `scoreISI(responses)` | Bastien CH et al. Sleep Med. 2001;2(4):297-307 |
+| ISI (HISTÓRICO, eliminado: reemplazado por CSD-8) | `scoreISI(responses)` | Bastien CH et al. Sleep Med. 2001;2(4):297-307 |
 | ESS | `scoreESS(responses)` | Johns MW. Sleep. 1991;14(6):540-545 |
 | STOP-BANG | `scoreSTOPBANG(manual, auto)` | Chung F et al. Anesthesiology. 2008;108(5):812-821 |
 | PHQ-9 | `scorePHQ9(responses)` | Kroenke K et al. J Gen Intern Med. 2001;16(9):606-613 |
@@ -89,7 +91,7 @@ Referencia principal: Buscemi N et al. J Gen Intern Med. 2007;22(7):1024-1034 (s
 | Higiene del sueño | Conductual | A | Irish LA et al. JCSM 2015 |
 | TCC-I | Conductual | A | Trauer JM et al. Ann Intern Med 2015 |
 | Relajación | Conductual | B | Manzoni GM et al. J Clin Psychol 2008 |
-| Melatonina | Suplemento | A | Ferracioli-Oda E et al. PLoS One 2013 |
+| Melatonina (histórico; vigente: solo circadianos y >55 años, 4 mg, 3 h antes de acostarse) | Suplemento | A | Ferracioli-Oda E et al. PLoS One 2013; vigente: Cruz-Sanabria F et al. J Pineal Res 2024 (PMID 38888087) |
 | Magnesio glicinato | Suplemento | B | Abbasi B et al. J Res Med Sci 2012 |
 | L-Teanina | Suplemento | B | Hidese S et al. Nutrients 2019 |
 | Glicina | Suplemento | B | Bannai M et al. Sleep Biol Rhythms 2012 |
@@ -109,13 +111,13 @@ Referencia principal: Buscemi N et al. J Gen Intern Med. 2007;22(7):1024-1034 (s
 **Parasomnias NREM y REM** — `screenParasomnias()`, `getRBDRisk()`:
 - Screening de sonambulismo, terrores nocturnos, trastorno de conducta REM (RBD)
 - CRÍTICO: RBD screening para alfa-sinucleinopatía (Iranzo et al. Lancet Neurol 2013: >80% conversión a Parkinson/DLB/MSA en 10+ años)
-- Tratamiento RBD: melatonina 3-12mg, seguridad ambiental, rotación SSRIs/SNRIs
+- Tratamiento RBD: seguridad ambiental, rotación SSRIs/SNRIs (HISTÓRICO: la versión original incluía melatonina 3-12 mg; retirada del motor el 25/12/2026)
 - Referencia: Iranzo A et al. Lancet Neurol. 2013;12(5):443-453. PMID: 23541756
 
 **Trastornos del ritmo circadiano** — `classifyCircadianDisorder()`, `differentiateInsomniaVsCircadian()`:
 - Clasificación de ASWPD, DSWPD, No-24h, ISWRD
 - Diferenciación insomnia vs misalignment circadiano
-- Protocolos de luz: DSWPD (10000 lux mañana + melatonina timing-dependent), ASWPD (2500-10000 lux tarde), Non-24 (luz estructurada + melatonina 0.5-10mg), ISWRD (luz diurna + estructura)
+- Protocolos de luz: DSWPD (10000 lux mañana + melatonina), ASWPD (2500-10000 lux tarde), Non-24 (luz estructurada + melatonina), ISWRD (luz diurna + estructura)
 - Tiempo esperado de ajuste: 1-4 semanas según trastorno
 - Referencia: Lockley SW et al. Sleep Med Rev. 2007;11(6):427-438. PMID: 17921130
 
@@ -207,7 +209,7 @@ import {
 } from 'somnosalud-clinical-engine';
 
 // 1. Scoring
-const isi = scoreISI([3, 3, 3, 2, 3, 4, 3]);
+const isi = scoreISI([3, 3, 3, 2, 3, 4, 3]); // HISTÓRICO: scoreISI ya no existe, usar scoreCSD8
 // → { total: 21, severity: 'severe', ... }
 
 // 2. Safety check
@@ -340,7 +342,7 @@ npm test
 ```
 
 55+ tests unitarios cubriendo todos los módulos:
-- Scoring: ISI, ESS, STOP-BANG, PHQ-9, GAD-7, DASS-21, BMI
+- Scoring: ISI (histórico, reemplazado por CSD-8), ESS, STOP-BANG, PHQ-9, GAD-7, DASS-21, BMI
 - Safety: SAFE-010, SAFE-020, SAFE-040
 - Engine: phenotype, recommendations, risk-integrator, precision
 - Specialized modules: ema, parasomnias, circadian-disorders, rls, sahos-treatment, sleep-stages, narcolepsy, sleep-hygiene

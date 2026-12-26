@@ -11,9 +11,8 @@
  * - Duerme/despierta 2-3h más tarde de lo deseado
  * - Cronotipo vespertino extremo
  * - LUZ MATUTINA ≥10000 lux × 30 min (ANTES que melatonina)
- * - Melatonina 4 mg × 5-7 horas ANTES de la hora deseada de sueño
- * - TIMING > DOSIS (Auger et al. 2015)
- * - Dosis de melatonina en todos los trastornos circadianos: 4 mg (decisión del Dr. Ferrero, 25/12/2026)
+ * - Dosis y horario de melatonina en todos los trastornos circadianos: 4 mg, 3 horas antes de acostarse
+ *   (decisión del Dr. Ferrero, 25-26/12/2026; Cruz-Sanabria F et al. J Pineal Res. 2024;76(5):e12985, PMID 38888087)
  *
  * ASWPD (Adelanto de Fase):
  * - Duerme/despierta 2-3h más temprano de lo deseado
@@ -26,17 +25,19 @@
  * - Ausencia de zeitgeber (luz estructurada, horarios)
  * - Dormir ~1h más tarde cada noche
  * - Tasimelteon 20mg (solo medicamento específico, requiere prescripción)
- * - Melatonina 4 mg a la misma hora cada noche
+ * - Melatonina 4 mg, 3 horas antes de acostarse
  *
  * ISWRD (Sueño-Vigilia Irregular):
  * - Múltiples episodios de sueño dispersos durante 24h
  * - Luz diurna 10000 lux, actividades/comidas a horarios fijos
- * - Melatonina 4 mg
+ * - Melatonina 4 mg, 3 horas antes de acostarse
  *
  * REFERENCIAS:
- * Auger RR, Burgess HJ, Emens JS, Dierkhising RA, Lee TM. Recommended light exposure
- * strategy addresses circadian misalignment. J Clin Sleep Med. 2015;11(10):1232-1233.
- * DOI: 10.5664/jcsm.5100
+ * Auger RR, Burgess HJ, Emens JS, et al. Clinical Practice Guideline for the Treatment of
+ * Intrinsic Circadian Rhythm Sleep-Wake Disorders: An Update for 2015. J Clin Sleep Med.
+ * 2015;11(10):1199-1236. DOI: 10.5664/jcsm.5100 (PMID 26414986)
+ *
+ * Cruz-Sanabria F et al. J Pineal Res. 2024;76(5):e12985. DOI: 10.1111/jpi.12985 (PMID 38888087)
  *
  * Lockley SW, Arendt J, Skene DJ. Visual impairment and circadian rhythm disorders.
  * Lancet. 2007;369(9567):946-948. DOI: 10.1016/S0140-6736(07)60476-5
@@ -242,9 +243,9 @@ export function getCircadianRecommendations(
       },
       melatoninRegimen: {
         dosage: '4 mg',
-        timing: '5-7 horas ANTES de la hora deseada de sueño',
+        timing: '3 horas antes de acostarse',
         duration: '2-4 semanas hasta ajuste completo',
-        notes: 'TIMING > DOSIS. Ejemplo: Si desea dormir a 23:00, tomar a las 16:00-18:00.',
+        notes: 'Ejemplo: si se acuesta a las 23:00, tomar a las 20:00. Luz matutina primero.',
       },
       otherInterventions: [
         'Evitar luz brillante por la tarde/noche (gafas bloqueadoras azules desde las 18:00)',
@@ -268,9 +269,9 @@ export function getCircadianRecommendations(
       },
       melatoninRegimen: {
         dosage: '4 mg',
-        timing: 'A la hora actual de acostarse (para mantener regularidad)',
+        timing: '3 horas antes de acostarse',
         duration: 'Continua',
-        notes: 'En ASWPD, melatonina sostiene fase pero no la atrasa significativamente. Luz vespertina es protagonista.',
+        notes: 'Luz vespertina es protagonista. Horario de melatonina fijado por decisión del Dr. Ferrero (3 h antes de acostarse); la guía AASM 2015 no emite recomendación de melatonina para ASWPD.',
       },
       otherInterventions: [
         'Evitar luz matutina temprana: usar cortinas oscuras (bloquea luz antes de las 7:00)',
@@ -295,9 +296,9 @@ export function getCircadianRecommendations(
       },
       melatoninRegimen: {
         dosage: '4 mg',
-        timing: 'Exactamente a la misma hora cada noche (ej: 21:00)',
+        timing: '3 horas antes de acostarse',
         duration: 'Indefinida',
-        notes: 'Melatonina actúa como zeitgeber artificial. Consistencia horaria es crítica.',
+        notes: 'Tomar siempre a la misma hora de reloj respecto de acostarse. Consistencia horaria es crítica.',
       },
       otherInterventions: [
         'Tasimelteon 20mg (único fármaco específico aprobado, si disponible — requiere prescripción)',
@@ -321,7 +322,7 @@ export function getCircadianRecommendations(
       },
       melatoninRegimen: {
         dosage: '4 mg',
-        timing: '20:00-21:00 (antes de hora de acostarse deseada)',
+        timing: '3 horas antes de acostarse',
         duration: 'Continua',
         notes: 'Objetivo: consolidar sueño nocturno y vigilia diurna.',
       },

@@ -420,6 +420,30 @@ describe('Recommendations Engine', () => {
     }
   });
 
+  test('melatonina: «3 horas antes de acostarse» en circadianos y en la ficha general', () => {
+    for (const d of ['dswpd', 'aswpd', 'non24', 'iswrd'] as const) {
+      expect(getCircadianRecommendations(d).melatoninRegimen?.timing).toBe('3 horas antes de acostarse');
+    }
+    const rec = generateRecommendations('onset', [], 16, false, false, 70)
+      .adjunctive.find(r => r.id === 'melatonin');
+    expect(rec?.timing).toBe('3 horas antes de acostarse');
+    expect(rec?.duration).not.toMatch(/13 semanas/);
+    expect(rec?.reference).toMatch(/38888087/);
+    expect(JSON.stringify(rec?.contraindications)).not.toMatch(/no circadiano/);
+  });
+
+  test('sonambulismo y terrores nocturnos sin melatonina (evidencia insuficiente)', () => {
+    for (const d of ['sleepwalking', 'night_terrors'] as const) {
+      expect(JSON.stringify(getParasomniasRecommendations(d)).replace(/Sin indicación de melatonina en la app/g, ''))
+        .not.toMatch(/melatonin/i);
+    }
+  });
+
+  test('genética: ninguna interpretación indica melatonina exógena', () => {
+    const t = (g: string, v: string) => JSON.stringify(analyzeVariant(g as never, v as never) ?? {});
+    expect(t('CLOCK', 'T/C') + t('CLOCK', 'C/C') + t('PER2', 'G/G')).not.toMatch(/melatonin/i);
+  });
+
   test('trastorno de conducta REM sin melatonina', () => {
     expect(JSON.stringify(getParasomniasRecommendations('rbd'))).not.toMatch(/melatonin/i);
   });

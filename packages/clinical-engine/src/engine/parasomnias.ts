@@ -175,7 +175,7 @@ export function getParasomniasRecommendations(
         'Evitar alcohol y sedantes',
         'Técnicas de relajación antes de dormir',
         'Scheduled awakenings: despertar 15-20 min antes del horario usual de episodios',
-        'Si síntomas persisten: melatonina 3-5mg o benzodiazepinas (solo prescripción)',
+        'Si síntomas persisten: consultar con especialista en medicina del sueño; el tratamiento farmacológico (p. ej. benzodiazepinas) es solo con prescripción y su evidencia es de certeza muy baja (PMID 42772083). Sin indicación de melatonina en la app',
       ],
       environmentalModifications: [
         'Ambiente seguro: cerrar puertas con llave',
@@ -197,7 +197,7 @@ export function getParasomniasRecommendations(
         'Mantener temperatura ambiental óptima',
         'Scheduled awakenings: despertar 15 min antes del episodio esperado',
         'Psicopsicologo: trabajar sobre miedos subyacentes',
-        'Si severos: melatonina 5mg o tricíclicos (prescripción)',
+        'Si severos: consultar con especialista en medicina del sueño; el tratamiento farmacológico (p. ej. tricíclicos) es solo con prescripción (evidencia de certeza muy baja, PMID 42772083). Sin indicación de melatonina en la app',
       ],
       environmentalModifications: [
         'Ambiente calmado y seguro',

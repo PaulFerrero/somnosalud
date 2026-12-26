@@ -74,7 +74,7 @@
 
 ### Pendientes de Pablo
 - Identificar 2-3 sleep specialists para workshop
-- Decisión sobre instrumento canonical: ISI (Bastien 2001) vs ISQ custom
+- Instrumento canónico: RESUELTO el 25/12/2026, el ISI fue reemplazado por el CSD-8 (instrumento propio, no validado)
 - Decisión sobre PHQ-9: implementar o usar DASS-21 sub-scale
 
 ---
@@ -82,7 +82,7 @@
 ## Liability médica por recomendaciones
 
 ### Riesgos identificados
-- Recomendar dosis específicas (ej. "Melatonina 0.5-3 mg") puede interpretarse como prescripción no autorizada
+- Recomendar dosis específicas (ej. "Melatonina 4 mg, 3 h antes de acostarse", decisión del Dr. Ferrero 25-26/12/2026, PMID 38888087) puede interpretarse como prescripción no autorizada
 - Recomendar suplementos sin consulta médica previa
 - No detectar señales de alarma (ideación suicida en PHQ-9, RBD para alfa-sinucleinopatía)
 

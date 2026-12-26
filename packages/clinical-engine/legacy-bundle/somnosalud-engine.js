@@ -766,9 +766,9 @@ var SomnoSalud = (() => {
       evidenceLevel: "A",
       description: "Hormona reguladora del ritmo circadiano. NO indicada para el tratamiento del insomnio. Su uso se reserva para: (1) adelantar el ritmo circadiano (fase de sue\xF1o retrasada) y (2) manejo del jet lag. Excepci\xF3n: en mayores de 55 a\xF1os se indica a dosis de 4 mg.",
       dosage: "4 mg (solo trastornos circadianos, incluido jet lag, y mayores de 55 a\xF1os)",
-      timing: "30-60 minutos antes de la hora objetivo de sue\xF1o",
-      duration: "Circadiano: 2-4 semanas hasta ajuste. Jet lag: 3-5 d\xEDas. Mayores de 55 a\xF1os: 13 semanas, luego reevaluar.",
-      contraindications: ["anticoagulantes", "embarazo", "lactancia", "enfermedades autoinmunes", "insomnio primario (no circadiano)"],
+      timing: "3 horas antes de acostarse",
+      duration: "Circadiano: 2-4 semanas hasta ajuste. Jet lag: 3-5 d\xEDas. Mayores de 55 a\xF1os: sin tope fijado por la app; reevaluar con el m\xE9dico (PMID 17875243, 20712869, 21091391).",
+      contraindications: ["anticoagulantes", "embarazo", "lactancia", "enfermedades autoinmunes", "insomnio primario en menores de 55 a\xF1os (indicada solo en trastornos circadianos y en mayores de 55)"],
       phenotypeMatch: ["onset", "mixed"],
       excludeFromInsomniaProtocol: true,
       reference: "Ferracioli-Oda E et al. PLoS One. 2013;8(5):e63773",
@@ -2687,13 +2687,13 @@ var SomnoSalud = (() => {
           impact: "moderate",
           label: "Tendencia a vespertinidad leve",
           interpretation: "Portador heterocigoto del alelo C. Posible tendencia a acostarse m\xE1s tarde.",
-          implication: "Considerar horarios de sue\xF1o flexibles. La melatonina ex\xF3gena puede ser especialmente \xFAtil para adelantar fase."
+          implication: "Considerar horarios de sue\xF1o flexibles."
         },
         "C/C": {
           impact: "significant",
           label: "Cronotipo vespertino marcado",
           interpretation: 'Homocigoto para alelo C. Fuerte tendencia a ser "b\xFAho" (vespertino). Dificultad para dormirse temprano.',
-          implication: "Melatonina ex\xF3gena en dosis baja 3-4h antes del horario deseado de sue\xF1o. Terapia de luz matutina. Evitar exigir horarios muy matutinos."
+          implication: "Terapia de luz matutina. Evitar exigir horarios muy matutinos."
         }
       },
       reference: "Katzenberg D et al. Sleep. 1998;21(6):569-576."
@@ -2718,7 +2718,7 @@ var SomnoSalud = (() => {
           impact: "significant",
           label: "S\xEDndrome de fase avanzada",
           interpretation: "Homocigoto para variante asociada a fase avanzada. Tendencia a dormirse y despertarse muy temprano.",
-          implication: "Terapia de luz vespertina. Evitar luz azul matutina. Melatonina matutina cronobiol\xF3gica (off-label, solo bajo supervisi\xF3n)."
+          implication: "Terapia de luz vespertina. Evitar luz azul matutina."
         }
       },
       reference: "Toh KL et al. Science. 2001;291(5506):1040-1043."

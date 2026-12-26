@@ -130,7 +130,36 @@ export const REFERENCES: Record<string, ScientificReference> = {
     pmid: '23691095',
     usedBy: ['engine/recommendations.ts'],
     evidenceLevel: 'B',
-    notes: 'Reduce latencia del sueño en 7.06 min (IC95%: 4.37-9.75). Dosis recomendada: 0.5-3 mg. CONTRAINDICADA con anticoagulantes (SAFE-040) y embarazo (SAFE-020).',
+    notes: 'Reduce latencia del sueño en 7.06 min (IC95%: 4.37-9.75). La dosis del motor es 4 mg, 3 h antes de acostarse (ver REF_MELATONIN_DOSE_TIMING). CONTRAINDICADA con anticoagulantes (SAFE-040) y embarazo (SAFE-020).',
+  },
+
+  REF_MELATONIN_DOSE_TIMING: {
+    id: 'REF_MELATONIN_DOSE_TIMING',
+    citation: 'Cruz-Sanabria F, Bruno S, Crippa A, et al. Optimizing the Time and Dose of Melatonin as a Sleep-Promoting Drug: A Systematic Review of Randomized Controlled Trials and Dose-Response Meta-Analysis. J Pineal Res. 2024;76(5):e12985.',
+    doi: '10.1111/jpi.12985',
+    pmid: '38888087',
+    usedBy: ['engine/recommendations.ts', 'engine/circadian-disorders.ts'],
+    evidenceLevel: 'A',
+    notes: 'Fuente de la dosis 4 mg y del horario «3 h antes de acostarse» (decisión del Dr. Ferrero, 25-26/12/2026). 26 ECA doble ciego (1689 observaciones) en pacientes con insomnio y voluntarios sanos: la melatonina reduce la latencia y aumenta el tiempo total de sueño con pico a 4 mg/día; adelantar la toma (3 h antes de acostarse) y subir la dosis (4 mg) optimizaría la eficacia frente al esquema habitual (2 mg, 30 min antes). No es un estudio de trastornos circadianos ni específico de mayores de 55 años.',
+  },
+
+  REF_MELATONIN_55: {
+    id: 'REF_MELATONIN_55',
+    citation: 'Wade AG, Ford I, Crawford G, et al. Efficacy of prolonged release melatonin in insomnia patients aged 55-80 years: quality of sleep and next-day alertness outcomes. Curr Med Res Opin. 2007;23(10):2597-2605. / Wade AG, Crawford G, Ford I, et al. Prolonged release melatonin in the treatment of primary insomnia: evaluation of the age cut-off for short- and long-term response. Curr Med Res Opin. 2011;27(1):87-98. / Wade AG, Ford I, Crawford G, et al. Nightly treatment of primary insomnia with prolonged release melatonin for 6 months. BMC Med. 2010;8:51.',
+    pmid: '17875243; 21091391; 20712869',
+    usedBy: ['engine/recommendations.ts'],
+    evidenceLevel: 'B',
+    notes: 'Respaldan la excepción en mayores de 55 años. ECA con melatonina de liberación prolongada 2 mg (no 4 mg) 2 h antes de acostarse: a las 3 semanas mejoran latencia (-24.3 vs -12.9 min), calidad de sueño y alerta matinal en 55-80 años; en 6 meses el efecto se mantuvo sin tolerancia, rebote ni abstinencia; el beneficio en latencia fue significativo en 55-80 años y no en 18-80. Ninguno respalda un tope de 13 semanas. El corte exacto de edad quedó como duda para el médico.',
+  },
+
+  REF_MELATONIN_PARASOMNIAS: {
+    id: 'REF_MELATONIN_PARASOMNIAS',
+    citation: 'Haakonsen MVM, Jennum P, Urdanibia-Centelles O, et al. Management of Non-REM parasomnias: A systematic review of evidence-based treatment approaches. Sleep Med Rev. 2026;90:102376. / Drakatos P, Marples L, Muza R, et al. NREM parasomnias: a treatment approach based upon a retrospective case series of 512 patients. Sleep Med. 2019;53:181-188.',
+    doi: '10.1016/j.smrv.2026.102376',
+    pmid: '42772083; 29753639',
+    usedBy: ['engine/parasomnias.ts', 'lab/genetics.ts'],
+    evidenceLevel: 'C',
+    notes: 'Base para NO indicar melatonina en sonambulismo ni terrores nocturnos: la revisión sistemática 2026 (14 estudios, mayormente retrospectivos y sin control) concluye que no hay guías formales y que la certeza es muy baja para casi todos los resultados; la serie de 512 pacientes (retrospectiva) reporta melatonina en 10.7 % de los que tuvieron buen control, sin dosis. El único reporte pediátrico de terrores con melatonina que se encontró (PMID 25264873) es un caso clínico (carta) sin abstract. Tampoco hay evidencia verificada de melatonina según genotipo (CLOCK, PER2, MTNR1B): los estudios hallados (p. ej. PMID 30508778) asocian variantes con cronotipo, no con respuesta al tratamiento.',
   },
 
   REF_MELATONIN_ANTICOAG: {
@@ -236,7 +265,7 @@ export const REFERENCES: Record<string, ScientificReference> = {
 
   REF_EMA_AUGER: {
     id: 'REF_EMA_AUGER',
-    citation: 'Auger RR, Burgess HJ, Emens JS, et al. Recommended light exposure strategy addresses circadian misalignment and sleep disruption in adults. J Clin Sleep Med. 2015;11(10):1232-1233.',
+    citation: 'Auger RR, Burgess HJ, Emens JS, et al. Clinical Practice Guideline for the Treatment of Intrinsic Circadian Rhythm Sleep-Wake Disorders (ASWPD, DSWPD, N24SWD, ISWRD): An Update for 2015. J Clin Sleep Med. 2015;11(10):1199-1236.',
     doi: '10.5664/jcsm.5100',
     pmid: '26414986',
     usedBy: ['engine/ema.ts', 'engine/circadian-disorders.ts'],

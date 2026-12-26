@@ -39,7 +39,7 @@ importado desde Drive (Claude/somnosalud-clinical-engine):
   (analisis tecnico completo + plan de migracion)
 
 clinical-engine source TS:
-- src/scoring/ (7 instrumentos: ISI, ESS, STOP-BANG, PHQ-9, GAD-7, DASS-21, BMI)
+- src/scoring/ (7 instrumentos; histórico: el ISI fue reemplazado por CSD-8 el 25/12/2026: ESS, STOP-BANG, PHQ-9, GAD-7, DASS-21, BMI)
 - src/safety/ (SAFE-010 a SAFE-040)
 - src/engine/ (13 modulos: phenotype, recommendations, risk-integrator,
   precision, ema, parasomnias, circadian-disorders, rls, sahos-treatment,
