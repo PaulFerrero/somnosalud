@@ -24,9 +24,6 @@ var SomnoSalud = (() => {
     DASS21_ITEMS: () => DASS21_ITEMS,
     DASS21_OPTIONS: () => DASS21_OPTIONS,
     DASS21_STEM: () => DASS21_STEM,
-    EMQ_ITEMS: () => EMQ_ITEMS,
-    EMQ_OPTIONS: () => EMQ_OPTIONS,
-    EMQ_STEM: () => EMQ_STEM,
     ESS_ITEMS: () => ESS_ITEMS,
     ESS_OPTIONS: () => ESS_OPTIONS,
     GAD7_ITEMS: () => GAD7_ITEMS,
@@ -36,6 +33,9 @@ var SomnoSalud = (() => {
     CSD8_ITEMS: () => CSD8_ITEMS,
     CSD8_OPTIONS: () => CSD8_OPTIONS,
     CSD8_STEM: () => CSD8_STEM,
+    PHQ9_ITEMS: () => PHQ9_ITEMS,
+    PHQ9_OPTIONS: () => PHQ9_OPTIONS,
+    PHQ9_STEM: () => PHQ9_STEM,
     LAB_PARAMETERS: () => LAB_PARAMETERS,
     REFERENCES: () => REFERENCES,
     STOPBANG_AUTO_ITEMS: () => STOPBANG_AUTO_ITEMS,
@@ -59,7 +59,7 @@ var SomnoSalud = (() => {
     safe021_breastfeeding: () => safe021_breastfeeding,
     safe040_melatoninAnticoagulant: () => safe040_melatoninAnticoagulant,
     scoreDASS21: () => scoreDASS21,
-    scoreEMQ: () => scoreEMQ,
+    scorePHQ9: () => scorePHQ9,
     scoreESS: () => scoreESS,
     scoreGAD7: () => scoreGAD7,
     scoreCSD8: () => scoreCSD8,
@@ -196,7 +196,7 @@ var SomnoSalud = (() => {
     { code: "G", text: "Sexo masculino", field: "isMale" }
   ];
 
-  // [REMOVED: función y datos de screening emocional legacy — reemplazados por EMQ]
+  // [REMOVED: función y datos de screening emocional legacy — reemplazados por PHQ-9]
 
   // src/scoring/csd8.ts — Cuestionario SomnoSalud de Descanso (propio, no validado)
   var CSD8_STEM = 'Pensá en los últimos 7 días. ¿Cuántas noches o días te pasó cada una de estas cosas?';
@@ -257,57 +257,55 @@ var SomnoSalud = (() => {
     };
   }
 
-  // src/scoring/emq.ts — SomnoSalud Emotional Mood Questionnaire
-  // Instrumento original basado en criterios DSM-5 para Trastorno Depresivo Mayor
-  // IMPORTANTE: Excluye completamente ítems de ideación suicida por solicitud clínica
-  var MIN_ITEM_EMQ = 0;
-  var MAX_ITEM_EMQ = 3;
-  var NUM_ITEMS_EMQ = 9;
-  var CUTOFFS_EMQ = [
-    { max: 4, severity: "minimal", label: "Síntomas depresivos mínimos" },
-    { max: 9, severity: "mild", label: "Síntomas depresivos leves" },
-    { max: 14, severity: "moderate", label: "Síntomas depresivos moderados" },
-    { max: 19, severity: "moderately_severe", label: "Síntomas depresivos moderadamente severos" },
-    { max: 27, severity: "severe", label: "Síntomas depresivos severos" }
+  // src/scoring/phq9.ts
+  var MIN_ITEM_PHQ9 = 0;
+  var MAX_ITEM_PHQ9 = 3;
+  var NUM_ITEMS_PHQ9 = 9;
+  var CUTOFFS_PHQ9 = [
+    { max: 4, severity: "minimal", label: "Depresi\xF3n m\xEDnima" },
+    { max: 9, severity: "mild", label: "Depresi\xF3n leve" },
+    { max: 14, severity: "moderate", label: "Depresi\xF3n moderada" },
+    { max: 19, severity: "moderately_severe", label: "Depresi\xF3n moderadamente severa" },
+    { max: 27, severity: "severe", label: "Depresi\xF3n severa" }
   ];
-  function scoreEMQ(responses) {
-    if (responses.length !== NUM_ITEMS_EMQ) {
-      throw new Error(`EMQ requiere exactamente ${NUM_ITEMS_EMQ} respuestas, recibidas: ${responses.length}`);
+  function scorePHQ9(responses) {
+    if (responses.length !== NUM_ITEMS_PHQ9) {
+      throw new Error(`PHQ-9 requiere exactamente ${NUM_ITEMS_PHQ9} respuestas, recibidas: ${responses.length}`);
     }
-    for (let i = 0; i < NUM_ITEMS_EMQ; i++) {
+    for (let i = 0; i < NUM_ITEMS_PHQ9; i++) {
       const val = responses[i];
-      if (!Number.isInteger(val) || val < MIN_ITEM_EMQ || val > MAX_ITEM_EMQ) {
-        throw new Error(`EMQ ítem ${i + 1}: valor ${val} fuera de rango [${MIN_ITEM_EMQ}-${MAX_ITEM_EMQ}]`);
+      if (!Number.isInteger(val) || val < MIN_ITEM_PHQ9 || val > MAX_ITEM_PHQ9) {
+        throw new Error(`PHQ-9 \xEDtem ${i + 1}: valor ${val} fuera de rango [${MIN_ITEM_PHQ9}-${MAX_ITEM_PHQ9}]`);
       }
     }
     const totalScore = responses.reduce((sum, val) => sum + val, 0);
-    const classification = CUTOFFS_EMQ.find((c) => totalScore <= c.max);
+    const classification = CUTOFFS_PHQ9.find((c) => totalScore <= c.max);
     return {
       totalScore,
       severity: classification.severity,
       severityLabel: classification.label,
       itemScores: [...responses],
-      reference: "American Psychiatric Association. Diagnostic and Statistical Manual of Mental Disorders, 5th ed. 2013."
+      reference: "Kroenke K et al. J Gen Intern Med. 2001;16(9):606-613."
     };
   }
-  var EMQ_ITEMS = [
-    { number: 1, text: "Falta de interés o entusiasmo en las actividades que normalmente le resultan placenteras" },
-    { number: 2, text: "Sensación de tristeza, melancolía o vacío emocional" },
-    { number: 3, text: "Cambios en sus patrones de sueño (dormir más o menos de lo habitual)" },
-    { number: 4, text: "Agotamiento físico o falta de energía para realizar sus actividades diarias" },
-    { number: 5, text: "Cambios en el apetito (comer más o menos de lo acostumbrado)" },
-    { number: 6, text: "Sentimientos de culpa, autocrítica o sensación de ser un fracaso" },
-    { number: 7, text: "Dificultad para concentrarse, tomar decisiones o realizar tareas que requieren atención" },
-    { number: 8, text: "Lentitud en sus movimientos o velocidad del habla, o agitación motora notable" },
-    { number: 9, text: "Sensación de desesperanza o pesimismo sobre el futuro" }
+  var PHQ9_ITEMS = [
+    { number: 1, text: "Poco inter\xE9s o placer en hacer las cosas" },
+    { number: 2, text: "Sentirte deca\xEDdo/a, deprimido/a o sin esperanza" },
+    { number: 3, text: "Dificultad para dormirte, quedarte dormido/a o dormir demasiado" },
+    { number: 4, text: "Sentirte cansado/a o con poca energ\xEDa" },
+    { number: 5, text: "Poco apetito o comer demasiado" },
+    { number: 6, text: "Sentirte mal contigo mismo/a, o sentir que sos un fracaso o que te fallaste a vos mismo/a o a tu familia" },
+    { number: 7, text: "Dificultad para concentrarte en cosas como leer el diario o ver televisi\xF3n" },
+    { number: 8, text: "Moverte o hablar tan lento que otros lo notaron, o lo opuesto \u2014 estar tan inquieto/a que te mov\xE9s mucho m\xE1s de lo habitual" },
+    { number: 9, text: "Pensamientos de que estar\xEDas mejor muerto/a o de hacerte da\xF1o de alguna forma" }
   ];
-  var EMQ_OPTIONS = [
-    { value: 0, label: "Nunca o casi nunca" },
-    { value: 1, label: "Varios días en la última semana" },
-    { value: 2, label: "Más de la mitad de los días" },
-    { value: 3, label: "Casi todos los días" }
+  var PHQ9_OPTIONS = [
+    { value: 0, label: "Nunca" },
+    { value: 1, label: "Varios d\xEDas" },
+    { value: 2, label: "M\xE1s de la mitad de los d\xEDas" },
+    { value: 3, label: "Casi todos los d\xEDas" }
   ];
-  var EMQ_STEM = "Durante la última semana, indique con qué frecuencia ha experimentado los siguientes síntomas:";
+  var PHQ9_STEM = "En las \xFAltimas 2 semanas, \xBFcon qu\xE9 frecuencia te han molestado los siguientes problemas?";
 
   // src/scoring/gad7.ts
   var MIN_ITEM4 = 0;
@@ -764,11 +762,11 @@ var SomnoSalud = (() => {
       category: "supplement",
       priority: "adjunctive",
       evidenceLevel: "A",
-      description: "Hormona reguladora del ritmo circadiano. NO indicada para el tratamiento del insomnio. Su uso se reserva para: (1) adelantar el ritmo circadiano (fase de sue\xF1o retrasada) y (2) manejo del jet lag. Excepci\xF3n: en mayores de 55 a\xF1os se indica a dosis de 4 mg.",
-      dosage: "4 mg (solo trastornos circadianos, incluido jet lag, y mayores de 55 a\xF1os)",
+      description: "Hormona reguladora del ritmo circadiano. NO indicada para el tratamiento del insomnio. Su uso se reserva para: (1) adelantar el ritmo circadiano (fase de sue\xF1o retrasada) y (2) manejo del jet lag. Excepci\xF3n: en personas de 55 a\xF1os o m\xE1s se indica a dosis de 4 mg. Corte de edad: \u226555 a\xf1os inclusive, porque los ensayos incluyeron 55-80 a\xf1os (PMID 17875243, 21091391); esos ensayos usaron 2 mg de liberaci\xf3n prolongada 2 h antes de acostarse, y la app mantiene la dosis y el horario firmados por el Dr. Ferrero (4 mg, 3 h antes).",
+      dosage: "4 mg (solo trastornos circadianos, incluido jet lag, y personas de 55 a\xF1os o m\xE1s)",
       timing: "3 horas antes de acostarse",
       duration: "Circadiano: 2-4 semanas hasta ajuste. Jet lag: 3-5 d\xEDas. Mayores de 55 a\xF1os: sin tope fijado por la app; reevaluar con el m\xE9dico (PMID 17875243, 20712869, 21091391).",
-      contraindications: ["anticoagulantes", "embarazo", "lactancia", "enfermedades autoinmunes", "insomnio primario en menores de 55 a\xF1os (indicada solo en trastornos circadianos y en mayores de 55)"],
+      contraindications: ["anticoagulantes", "embarazo", "lactancia", "enfermedades autoinmunes", "insomnio primario en menores de 55 a\xF1os (indicada solo en trastornos circadianos y en personas de 55 años o más)"],
       phenotypeMatch: ["onset", "mixed"],
       excludeFromInsomniaProtocol: true,
       reference: "Ferracioli-Oda E et al. PLoS One. 2013;8(5):e63773",
@@ -2220,7 +2218,7 @@ var SomnoSalud = (() => {
     const blockAll = blockedIds.includes("ALL");
     let applicable = TREATMENT_DB.filter((t) => {
       if (!t.phenotypeMatch.includes(phenotype)) return false;
-      const melatoninByAge = t.id === "melatonin" && ageYears !== void 0 && ageYears > 55;
+      const melatoninByAge = t.id === "melatonin" && ageYears !== void 0 && ageYears >= 55;
       if (t.excludeFromInsomniaProtocol && !melatoninByAge) return false;
       if (t.category === "supplement" && !(csd8Total >= CSD8_CUTOFFS.supplements)) return false;
       if (blockAll) return false;
@@ -2289,11 +2287,11 @@ var SomnoSalud = (() => {
       {
         code: "RF-DEP",
         name: "Depresi\xF3n moderada o mayor",
-        description: "EMQ \u226510, requiere evaluaci\xF3n y posible tratamiento psiqui\xE1trico (basado en DSM-5)",
-        source: "EMQ",
-        value: inputs.emqTotal,
+        description: "PHQ-9 \u226510, requiere evaluaci\xF3n y posible tratamiento psiqui\xE1trico",
+        source: "PHQ-9",
+        value: inputs.phq9Total,
         threshold: "\u226510",
-        triggered: inputs.emqTotal >= 10,
+        triggered: inputs.phq9Total >= 10,
         severity: "medium"
       },
       {
@@ -2366,7 +2364,7 @@ var SomnoSalud = (() => {
     if (triggered.some((f) => f.code === "RF-ESS")) {
       referralReasons.push("Somnolencia severa \u2192 evaluar narcolepsia u otros trastornos de hipersomnia");
     }
-    if (triggered.some((f) => f.code === "RF-DEP") && inputs.emqTotal >= 15) {
+    if (triggered.some((f) => f.code === "RF-DEP") && inputs.phq9Total >= 15) {
       referralReasons.push("Depresi\xF3n moderadamente severa/severa \u2192 derivar a psiquiatr\xEDa");
     }
     const summary = triggered.length === 0 ? "No se detectaron banderas de riesgo. Perfil de bajo riesgo." : `${triggered.length} bandera(s) activa(s): ${triggered.map((f) => f.name).join(", ")}. Nivel: ${overallRiskLabel}.`;
@@ -2392,7 +2390,7 @@ var SomnoSalud = (() => {
       { has: data.hasCSD8, name: "CSD-8", pts: 10 },
       { has: data.hasESS, name: "ESS", pts: 6 },
       { has: data.hasSTOPBANG, name: "STOP-BANG", pts: 6 },
-      { has: data.hasEMQ, name: "EMQ", pts: 8 },
+      { has: data.hasPHQ9, name: "PHQ-9", pts: 8 },
       { has: data.hasGAD7, name: "GAD-7", pts: 5 },
       { has: data.hasDASS21, name: "DASS-21", pts: 5 }
     ];
@@ -2407,7 +2405,7 @@ var SomnoSalud = (() => {
     if (qMissing.length > 0) {
       qMissing.forEach((q) => missing.push(`Cuestionario ${q.name} no completado`));
       if (!data.hasCSD8) suggestions.push("Completar el CSD-8 es esencial para evaluar la severidad del insomnio");
-      if (!data.hasEMQ) suggestions.push("El EMQ es necesario para evaluar depresi\xF3n");
+      if (!data.hasPHQ9) suggestions.push("El PHQ-9 es necesario para evaluar depresi\xF3n");
     }
     let sleepPts = 0;
     if (data.hasSleepDiary) {
@@ -2895,14 +2893,14 @@ var SomnoSalud = (() => {
       evidenceLevel: "A",
       notes: "Sensibilidad >90% para AOS moderada-severa con score \u22653. Puntos de corte: 0-2 bajo, 3-4 intermedio, \u22655 alto riesgo."
     },
-    REF_EMQ: {
-      id: "REF_EMQ",
-      citation: "SomnoSalud-EMQ (Emotional Mood Questionnaire, SomnoSalud original). Basado en DSM-5. 9 ítems scored 0-3 (0-27 total).",
+    REF_PHQ9: {
+      id: "REF_PHQ9",
+      citation: "Kroenke K, Spitzer RL, Williams JB. The PHQ-9: validity of a brief depression severity measure. J Gen Intern Med. 2001;16(9):606-613.",
       doi: "10.1046/j.1525-1497.2001.016009606.x",
       pmid: "11556941",
-      usedBy: ["scoring/emq.ts", "safety/rules.ts"],
+      usedBy: ["scoring/phq9.ts", "safety/rules.ts"],
       evidenceLevel: "A",
-      notes: "SomnoSalud-EMQ: instrumento original basado en criterios DSM-5. Puntos de corte: 0-9 mínima, 10-14 leve, 15-19 moderada, 20-27 severa. Excluye ítems de ideación suicida."
+      notes: "Sensibilidad 88%, especificidad 88% para depresi\xF3n mayor con punto de corte \u226510."
     },
     REF_GAD7: {
       id: "REF_GAD7",

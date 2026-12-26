@@ -11,8 +11,11 @@
  * - Duerme/despierta 2-3h más tarde de lo deseado
  * - Cronotipo vespertino extremo
  * - LUZ MATUTINA ≥10000 lux × 30 min (ANTES que melatonina)
- * - Dosis y horario de melatonina en todos los trastornos circadianos: 4 mg, 3 horas antes de acostarse
- *   (decisión del Dr. Ferrero, 25-26/12/2026; Cruz-Sanabria F et al. J Pineal Res. 2024;76(5):e12985, PMID 38888087)
+ * - Melatonina: dosis y horario firmados por el Dr. Ferrero (25-26/12/2026): 4 mg, 3 horas antes de acostarse
+ *   (Cruz-Sanabria F et al. J Pineal Res. 2024;76(5):e12985, PMID 38888087). La app solo la indica donde la guía
+ *   AASM (Auger 2015, PMID 26414986) la respalda: DSWPD, Non-24 en adultos ciegos e ISWRD en niños y
+ *   adolescentes con trastorno neurológico. En ASWPD, Non-24 sin ceguera e ISWRD en adultos la guía no emite
+ *   recomendación (se deriva al médico); en ISWRD de adultos mayores con demencia la guía recomienda NO usarla.
  *
  * ASWPD (Adelanto de Fase):
  * - Duerme/despierta 2-3h más temprano de lo deseado
@@ -25,12 +28,13 @@
  * - Ausencia de zeitgeber (luz estructurada, horarios)
  * - Dormir ~1h más tarde cada noche
  * - Tasimelteon 20mg (solo medicamento específico, requiere prescripción)
- * - Melatonina 4 mg, 3 horas antes de acostarse
+ * - Melatonina: respaldada por la guía AASM solo en adultos ciegos (4 mg, 3 h antes, según lo firmado)
  *
  * ISWRD (Sueño-Vigilia Irregular):
  * - Múltiples episodios de sueño dispersos durante 24h
  * - Luz diurna 10000 lux, actividades/comidas a horarios fijos
- * - Melatonina 4 mg, 3 horas antes de acostarse
+ * - Melatonina: solo en niños/adolescentes con trastorno neurológico (guía AASM); en adultos sin recomendación;
+ *   con demencia o deterioro cognitivo la guía recomienda no usarla
  *
  * REFERENCIAS:
  * Auger RR, Burgess HJ, Emens JS, et al. Clinical Practice Guideline for the Treatment of
@@ -55,6 +59,18 @@ export interface CircadianClassificationResult {
   reference: string;
 }
 
+/** Contexto clínico que decide si la melatonina está respaldada por la guía AASM 2015 (PMID 26414986). */
+export interface CircadianContext {
+  /** Ceguera o deficiencia visual severa (Non-24). */
+  hasBlindness?: boolean;
+  /** Menor de 18 años. */
+  isChildOrAdolescent?: boolean;
+  /** Trastorno neurológico comórbido (ISWRD en niños). */
+  hasNeurologicalDisorder?: boolean;
+  /** Demencia o deterioro cognitivo (ISWRD en mayores: la guía recomienda NO usar melatonina). */
+  hasDementiaOrCognitiveImpairment?: boolean;
+}
+
 export interface CircadianTreatmentPlan {
   disorder: CircadianDisorder;
   description: string;
@@ -70,10 +86,14 @@ export interface CircadianTreatmentPlan {
     duration: string;
     notes: string;
   };
+  /** Por qué la melatonina no se indica (o con qué respaldo) según la guía AASM; presente cuando no hay régimen. */
+  melatoninNote?: string;
   otherInterventions: string[];
   expectedTimeToAdjustment: string;
   reference: string;
 }
+
+const MELATONIN_AASM_REF = 'Auger RR et al. J Clin Sleep Med. 2015;11(10):1199-1236, PMID 26414986';
 
 /**
  * Determinar si los síntomas son insomnio vs trastorno circadiano.
@@ -228,7 +248,8 @@ export function classifyCircadianDisorder(inputs: {
  * Generar plan de tratamiento para trastorno circadiano.
  */
 export function getCircadianRecommendations(
-  disorder: CircadianDisorder
+  disorder: CircadianDisorder,
+  context: CircadianContext = {}
 ): CircadianTreatmentPlan {
   const plans: Record<CircadianDisorder, CircadianTreatmentPlan> = {
     dswpd: {
@@ -267,12 +288,6 @@ export function getCircadianRecommendations(
         durationMinutes: 180, // 2-3 horas
         timing: '2-3 horas ANTES de la hora actual de acostarse',
       },
-      melatoninRegimen: {
-        dosage: '4 mg',
-        timing: '3 horas antes de acostarse',
-        duration: 'Continua',
-        notes: 'Luz vespertina es protagonista. Horario de melatonina fijado por decisión del Dr. Ferrero (3 h antes de acostarse); la guía AASM 2015 no emite recomendación de melatonina para ASWPD.',
-      },
       otherInterventions: [
         'Evitar luz matutina temprana: usar cortinas oscuras (bloquea luz antes de las 7:00)',
         'Usar bloqueadores azules desde el momento de despertar (potencia efecto)',
@@ -294,12 +309,6 @@ export function getCircadianRecommendations(
         durationMinutes: 120, // Más tiempo que DSWPD para estimular ajuste
         timing: 'Cada día a la MISMA hora (preferentemente matutina)',
       },
-      melatoninRegimen: {
-        dosage: '4 mg',
-        timing: '3 horas antes de acostarse',
-        duration: 'Indefinida',
-        notes: 'Tomar siempre a la misma hora de reloj respecto de acostarse. Consistencia horaria es crítica.',
-      },
       otherInterventions: [
         'Tasimelteon 20mg (único fármaco específico aprobado, si disponible — requiere prescripción)',
         'Estructura de comidas a horarios fijos',
@@ -319,12 +328,6 @@ export function getCircadianRecommendations(
         lux: 10000,
         durationMinutes: 120,
         timing: 'Consistentemente entre 8:00-10:00 cada mañana',
-      },
-      melatoninRegimen: {
-        dosage: '4 mg',
-        timing: '3 horas antes de acostarse',
-        duration: 'Continua',
-        notes: 'Objetivo: consolidar sueño nocturno y vigilia diurna.',
       },
       otherInterventions: [
         'Estructura MUY consistente: despertar a la misma hora cada día',
@@ -352,5 +355,69 @@ export function getCircadianRecommendations(
     },
   };
 
-  return plans[disorder];
+  const plan = plans[disorder];
+  const guide = melatoninPerGuideline(disorder, context);
+  return { ...plan, ...(guide.regimen ? { melatoninRegimen: guide.regimen } : {}), ...(guide.note ? { melatoninNote: guide.note } : {}) };
+}
+
+/**
+ * Melatonina según la guía AASM 2015 (Auger, PMID 26414986): recomendación condicional a favor en DSWPD,
+ * Non-24 en adultos ciegos e ISWRD en niños/adolescentes con trastorno neurológico; en contra en ISWRD de
+ * adultos mayores con demencia; sin recomendación (insuficiente evidencia) en el resto. Dosis y horario:
+ * decisión firmada por el Dr. Ferrero (4 mg, 3 h antes de acostarse; PMID 38888087).
+ */
+function melatoninPerGuideline(
+  disorder: CircadianDisorder,
+  ctx: CircadianContext
+): { regimen?: NonNullable<CircadianTreatmentPlan['melatoninRegimen']>; note?: string } {
+  const signed = { dosage: '4 mg', timing: '3 horas antes de acostarse' };
+  const derive = 'No se indica desde la app: a valorar por el médico.';
+  switch (disorder) {
+    case 'dswpd':
+      return {
+        regimen: {
+          ...signed,
+          duration: '2-4 semanas hasta ajuste completo',
+          notes: `Ejemplo: si se acuesta a las 23:00, tomar a las 20:00. Luz matutina primero. Respaldo: la guía AASM 2015 sugiere melatonina con horario estratégico en DSWPD (recomendación condicional; ${MELATONIN_AASM_REF}). Dosis y horario firmados por el Dr. Ferrero.`,
+        },
+      };
+    case 'non24':
+      if (ctx.hasBlindness) {
+        return {
+          regimen: {
+            ...signed,
+            duration: 'Indefinida',
+            notes: `Tomar siempre a la misma hora de reloj respecto de acostarse. Consistencia horaria es crítica. Respaldo: la guía AASM 2015 sugiere melatonina en adultos ciegos con Non-24 (condicional; ${MELATONIN_AASM_REF}).`,
+          },
+        };
+      }
+      return {
+        note: `La guía AASM 2015 respalda la melatonina en Non-24 solo en adultos ciegos; en personas con visión no emite recomendación (evidencia insuficiente). ${derive} (${MELATONIN_AASM_REF}).`,
+      };
+    case 'iswrd':
+      if (ctx.hasDementiaOrCognitiveImpairment) {
+        return {
+          note: `Con demencia o deterioro cognitivo la guía AASM 2015 recomienda NO usar melatonina en el ritmo sueño-vigilia irregular (recomendación en contra; ${MELATONIN_AASM_REF}). No se indica: derivar al médico.`,
+        };
+      }
+      if (ctx.isChildOrAdolescent && ctx.hasNeurologicalDisorder) {
+        return {
+          regimen: {
+            dosage: 'a definir por el médico (la guía no fija dosis pediátrica; la dosis firmada de 4 mg es de adultos)',
+            timing: '3 horas antes de acostarse',
+            duration: 'Continua',
+            notes: `Objetivo: consolidar sueño nocturno y vigilia diurna. Respaldo: la guía AASM 2015 sugiere melatonina en niños y adolescentes con ISWRD y trastorno neurológico (condicional; ${MELATONIN_AASM_REF}).`,
+          },
+        };
+      }
+      return {
+        note: `La guía AASM 2015 respalda la melatonina en ISWRD solo en niños y adolescentes con trastorno neurológico; en adultos no emite recomendación, y en mayores con demencia recomienda no usarla. ${derive} (${MELATONIN_AASM_REF}).`,
+      };
+    case 'aswpd':
+      return {
+        note: `La guía AASM 2015 no emite recomendación de melatonina para ASWPD (evidencia insuficiente; sí respalda luz vespertina en adultos). ${derive} (${MELATONIN_AASM_REF}).`,
+      };
+    default:
+      return {};
+  }
 }

@@ -140,7 +140,7 @@ export const REFERENCES: Record<string, ScientificReference> = {
     pmid: '38888087',
     usedBy: ['engine/recommendations.ts', 'engine/circadian-disorders.ts'],
     evidenceLevel: 'A',
-    notes: 'Fuente de la dosis 4 mg y del horario «3 h antes de acostarse» (decisión del Dr. Ferrero, 25-26/12/2026). 26 ECA doble ciego (1689 observaciones) en pacientes con insomnio y voluntarios sanos: la melatonina reduce la latencia y aumenta el tiempo total de sueño con pico a 4 mg/día; adelantar la toma (3 h antes de acostarse) y subir la dosis (4 mg) optimizaría la eficacia frente al esquema habitual (2 mg, 30 min antes). No es un estudio de trastornos circadianos ni específico de mayores de 55 años.',
+    notes: 'Fuente de la dosis 4 mg y del horario «3 h antes de acostarse» (decisión del Dr. Ferrero, 25-26/12/2026). 26 ECA doble ciego (1689 observaciones) en pacientes con insomnio y voluntarios sanos: la melatonina reduce la latencia y aumenta el tiempo total de sueño con pico a 4 mg/día; adelantar la toma (3 h antes de acostarse) y subir la dosis (4 mg) optimizaría la eficacia frente al esquema habitual (2 mg, 30 min antes). No es un estudio de trastornos circadianos ni específico de personas de 55 años o más.',
   },
 
   REF_MELATONIN_55: {
@@ -149,7 +149,7 @@ export const REFERENCES: Record<string, ScientificReference> = {
     pmid: '17875243; 21091391; 20712869',
     usedBy: ['engine/recommendations.ts'],
     evidenceLevel: 'B',
-    notes: 'Respaldan la excepción en mayores de 55 años. ECA con melatonina de liberación prolongada 2 mg (no 4 mg) 2 h antes de acostarse: a las 3 semanas mejoran latencia (-24.3 vs -12.9 min), calidad de sueño y alerta matinal en 55-80 años; en 6 meses el efecto se mantuvo sin tolerancia, rebote ni abstinencia; el beneficio en latencia fue significativo en 55-80 años y no en 18-80. Ninguno respalda un tope de 13 semanas. El corte exacto de edad quedó como duda para el médico.',
+    notes: 'Respaldan la excepción en personas de 55 años o más. ECA con melatonina de liberación prolongada 2 mg (no 4 mg) 2 h antes de acostarse: a las 3 semanas mejoran latencia (-24.3 vs -12.9 min), calidad de sueño y alerta matinal en 55-80 años; en 6 meses el efecto se mantuvo sin tolerancia, rebote ni abstinencia; el beneficio en latencia fue significativo en 55-80 años y no en 18-80. Ninguno respalda un tope de 13 semanas. Corte de edad resuelto el 26/12/2026: ≥55 años inclusive, porque el ensayo de 2007 incluyó 55-80 años («aged 55 years and older») y los de 2010 y 2011 (misma cohorte de 791 adultos de 18-80 años) mostraron el beneficio en latencia en el subgrupo 55-80 y no en 18-80; a diferencia de los ensayos (2 mg de liberación prolongada, 2 h antes), la app mantiene la dosis y el horario firmados (4 mg, 3 h antes).',
   },
 
   REF_MELATONIN_PARASOMNIAS: {
@@ -279,12 +279,12 @@ export const REFERENCES: Record<string, ScientificReference> = {
 
   REF_RBD_IRANZO: {
     id: 'REF_RBD_IRANZO',
-    citation: 'Iranzo A, Santamaría J, Tolosa E. Idiopathic REM sleep behaviour disorder: towards an understanding of the neurobiological substrate. Sleep Med Rev. 2016;25:105-116.',
-    doi: '10.1016/j.smrv.2015.05.002',
-    pmid: '26263571',
+    citation: 'Iranzo A, Tolosa E, Gelpi E, et al. Neurodegenerative disease status and post-mortem pathology in idiopathic rapid-eye-movement sleep behaviour disorder: an observational cohort study. Lancet Neurol. 2013;12(5):443-453.',
+    doi: '10.1016/S1474-4422(13)70056-5',
+    pmid: '23562390',
     usedBy: ['engine/parasomnias.ts'],
     evidenceLevel: 'A',
-    notes: 'Landmark paper: >80% RBD progresa a sinucleinopatía (Parkinson/DLB/MSA) en 10+ años. CRITICAL para screening (Iranzo et al. Lancet Neurol 2013).',
+    notes: 'Cohorte de 44 pacientes con RBD idiopático: 36 (82%) desarrollaron una enfermedad neurodegenerativa definida (16 Parkinson, 14 DLB, 1 MSA, 5 deterioro cognitivo leve) hasta 2012; sobrevida libre de enfermedad 65,2% a 5 años, 26,6% a 10 años y 7,5% a 14 años. Cita corregida el 26/12/2026: la entrada anterior (PMID 26263571, Sleep Med Rev 2016) correspondía a un artículo de ultrasonido y su DOI a otro trabajo. CRITICAL para screening.',
   },
 
   REF_RBD_AASM_GUIDELINE: {
@@ -294,7 +294,7 @@ export const REFERENCES: Record<string, ScientificReference> = {
     pmid: '36515157',
     usedBy: ['engine/parasomnias.ts'],
     evidenceLevel: 'A',
-    notes: 'Guía AASM 2023 de tratamiento del RBD en adultos: declaración de buena práctica (entorno seguro) y 9 recomendaciones, todas condicionales (clonazepam, pramipexol, rivastigmina transdérmica en deterioro cognitivo leve o Parkinson, suspender fármaco inductor; no usar estimulación cerebral profunda). La app solo informa al médico, sin dosis.',
+    notes: 'Guía AASM 2023 de tratamiento del RBD en adultos: declaración de buena práctica (entorno seguro) y 9 recomendaciones, todas condicionales (clonazepam, melatonina de liberación inmediata y pramipexol en RBD aislado; clonazepam y melatonina de liberación inmediata en RBD secundario; rivastigmina transdérmica en deterioro cognitivo leve o Parkinson; suspender fármaco inductor; no usar estimulación cerebral profunda). La app solo informa al médico, sin dosis: la guía no fija dosis en el resumen y la dosis de melatonina del RBD no es la del insomnio ni la de los circadianos.',
   },
 
   REF_RBD_AASM_SR: {

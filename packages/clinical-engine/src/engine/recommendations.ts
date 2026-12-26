@@ -123,11 +123,11 @@ const TREATMENT_DB: Recommendation[] = [
     category: 'supplement',
     priority: 'adjunctive',
     evidenceLevel: 'A',
-    description: 'Hormona reguladora del ritmo circadiano. NO indicada para el tratamiento del insomnio en menores de 55 años. Su uso se reserva para: (1) trastornos del ritmo circadiano y (2) manejo del jet lag. Excepción: en mayores de 55 años con insomnio, a 4 mg, 3 horas antes de acostarse (dosis y horario: meta-análisis dosis-respuesta, PMID 38888087, evidencia en población general; en mayores de 55 años los ensayos con melatonina de liberación prolongada 2 mg, PMID 17875243 y 21091391, muestran beneficio en latencia y calidad de sueño; sin nivel GRADE propio, ver references.ts).',
-    dosage: '4 mg (solo trastornos circadianos, incluido jet lag, y mayores de 55 años)',
+    description: 'Hormona reguladora del ritmo circadiano. NO indicada para el tratamiento del insomnio en menores de 55 años. Su uso se reserva para: (1) trastornos del ritmo circadiano y (2) manejo del jet lag. Excepción: en personas de 55 años o más con insomnio, a 4 mg, 3 horas antes de acostarse (dosis y horario: meta-análisis dosis-respuesta, PMID 38888087, evidencia en población general; en personas de 55 años o más los ensayos con melatonina de liberación prolongada 2 mg, PMID 17875243 y 21091391, muestran beneficio en latencia y calidad de sueño; sin nivel GRADE propio, ver references.ts). Corte de edad: ≥55 años inclusive, porque los ensayos incluyeron 55-80 años (PMID 17875243, 21091391); esos ensayos usaron 2 mg de liberación prolongada 2 h antes de acostarse, y la app mantiene la dosis y el horario firmados por el Dr. Ferrero (4 mg, 3 h antes).',
+    dosage: '4 mg (solo trastornos circadianos, incluido jet lag, y personas de 55 años o más)',
     timing: '3 horas antes de acostarse',
     duration: 'Circadiano: 2-4 semanas hasta ajuste. Jet lag: 3-5 días. Mayores de 55 años: sin tope fijado por la app; reevaluar con el médico (los ensayos con melatonina de liberación prolongada 2 mg mostraron eficacia a las 3 semanas, mantenida hasta 6 meses sin tolerancia ni rebote: PMID 17875243, 20712869, 21091391).',
-    contraindications: ['anticoagulantes', 'embarazo', 'lactancia', 'enfermedades autoinmunes', 'insomnio primario en menores de 55 años (indicada solo en trastornos circadianos y en mayores de 55)'],
+    contraindications: ['anticoagulantes', 'embarazo', 'lactancia', 'enfermedades autoinmunes', 'insomnio primario en menores de 55 años (indicada solo en trastornos circadianos y en personas de 55 años o más)'],
     phenotypeMatch: ['onset', 'mixed'],
     excludeFromInsomniaProtocol: true,
     reference: 'Ferracioli-Oda E et al. PLoS One. 2013;8(5):e63773. / Cruz-Sanabria F et al. J Pineal Res. 2024;76(5):e12985 (dosis y horario), PMID 38888087. / Wade AG et al. Curr Med Res Opin. 2007;23(10):2597-2605 (≥55 años), PMID 17875243. / Wade AG et al. Curr Med Res Opin. 2011;27(1):87-98, PMID 21091391. / AASM Clinical Practice Guideline, Auger RR et al. J Clin Sleep Med. 2015;11(10):1199-1236.',
@@ -193,7 +193,7 @@ const TREATMENT_DB: Recommendation[] = [
  * @param csd8Total - Total CSD-8 (0-24). Los suplementos aplican con más de 12 (corte firmado 25/12/2026)
  * @param hasAnxiety - GAD-7 ≥10 o DASS-21 ansiedad moderada+
  * @param hasDepression - PHQ-9 ≥10 o DASS-21 depresión moderada+
- * @param ageYears - Edad. La melatonina entra al protocolo de insomnio solo en mayores de 55
+ * @param ageYears - Edad. La melatonina entra al protocolo de insomnio solo en personas de 55 años o más
  *   (decisión del Dr. Ferrero, 25/12/2026); sin edad no se indica.
  */
 export function generateRecommendations(
@@ -226,8 +226,8 @@ export function generateRecommendations(
 
     // Excluir tratamientos que NO aplican al protocolo de insomnio
     // (ej: melatonina → solo circadiano/jetlag, no insomnio general)
-    // Única excepción: melatonina en mayores de 55 años
-    const melatoninByAge = t.id === 'melatonin' && ageYears !== undefined && ageYears > 55;
+    // Única excepción: melatonina en personas de 55 años o más
+    const melatoninByAge = t.id === 'melatonin' && ageYears !== undefined && ageYears >= 55;
     if (t.excludeFromInsomniaProtocol && !melatoninByAge) return false;
 
     // Suplementos solo con CSD-8 mayor a 12

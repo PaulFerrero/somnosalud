@@ -14,7 +14,9 @@
  * RBD (Rapid Eye Movement Behaviour Disorder):
  * - Enactment de sueños, movimientos violentos
  * - CRITICAL: Screening para alfa-sinucleína
- * - Iranzo A et al. (Lancet Neurol 2013): >80% convierte a Parkinson/DLB/MSA en 10+ años
+ * - Iranzo A et al. (Lancet Neurol 2013, PMID 23562390): de 44 pacientes con RBD idiopático, 36 (82%) desarrollaron
+ *   una enfermedad neurodegenerativa definida (Parkinson, DLB, MSA o deterioro cognitivo leve); sobrevida libre de
+ *   enfermedad 65,2% a 5 años, 26,6% a 10 años y 7,5% a 14 años desde el diagnóstico de RBD
  * - Modificación ambiental: seguridad
  * - Suspender/rotar SSRIs, SNRIs, beta-bloqueantes
  *
@@ -25,9 +27,12 @@
  * - Intervención: Image Rehearsal Therapy (IRT)
  *
  * REFERENCIAS:
- * Iranzo A, Santamaría J, Tolosa E. Idiopathic REM sleep behaviour disorder: towards
- * an understanding of the neurobiological substrate. Sleep Med Rev. 2016;25:105-116.
- * DOI: 10.1016/j.smrv.2015.05.002
+ * Iranzo A, Tolosa E, Gelpi E, et al. Neurodegenerative disease status and post-mortem pathology in
+ * idiopathic rapid-eye-movement sleep behaviour disorder: an observational cohort study.
+ * Lancet Neurol. 2013;12(5):443-453. DOI: 10.1016/S1474-4422(13)70056-5 | PMID: 23562390
+ *
+ * Howell M et al. AASM clinical practice guideline (RBD). J Clin Sleep Med. 2023;19(4):759-768.
+ * DOI: 10.5664/jcsm.10424 | PMID: 36515157
  *
  * Viallet F, Arnulf I. REM sleep behaviour disorder. Rev Neurol (Paris). 2022;178(6):640-654.
  * DOI: 10.1016/j.neurol.2021.08.008
@@ -126,7 +131,7 @@ export function getRBDRisk(inputs: {
   let conversionProbability10Years: number;
 
   if (inputs.durationYears && inputs.durationYears >= 10) {
-    // Iranzo et al. 2013: >80% de RBD crónico convierte a sinucleinopatía
+    // Iranzo et al. 2013 (PMID 23562390): 82% desarrolló enfermedad neurodegenerativa; libre de enfermedad 26,6% a los 10 años
     alphasynucleinRisk = 'high';
     conversionProbability10Years = 85;
   } else if (inputs.durationYears && inputs.durationYears >= 5) {
@@ -154,7 +159,7 @@ export function getRBDRisk(inputs: {
       'Screening para MSA: disfunción autonómica, parkinsonismo, cerebelar',
       'Imagen cerebral si signos de sinucleinopatía',
     ],
-    reference: 'Iranzo A et al. Lancet Neurol. 2013;12(5):443-453. DOI: 10.1016/S1474-4422(13)70038-8',
+    reference: 'Iranzo A et al. Lancet Neurol. 2013;12(5):443-453. DOI: 10.1016/S1474-4422(13)70056-5. PMID 23562390',
   };
 }
 
@@ -211,9 +216,9 @@ export function getParasomniasRecommendations(
     rbd: {
       diagnosis: 'rbd',
       description:
-        'Trastorno de Conducta REM: enactment de sueños (movimientos violentos, gritos, patadas) durante REM. CRÍTICO: >80% de RBD convierte a Parkinson/DLB/MSA en 10+ años (Iranzo 2013). Requiere screening para sinucleinopatía.',
+        'Trastorno de Conducta REM: enactment de sueños (movimientos violentos, gritos, patadas) durante REM. CRÍTICO: en una cohorte de RBD idiopático, 82% desarrolló una enfermedad neurodegenerativa (Parkinson, demencia con cuerpos de Lewy, atrofia multisistémica o deterioro cognitivo leve) con seguimiento prolongado; solo 26,6% seguía libre de enfermedad a los 10 años (Iranzo 2013, PMID 23562390). Requiere screening para sinucleinopatía.',
       interventions: [
-        'A valorar por el médico (guía AASM 2023, recomendaciones condicionales, no fuertes): en RBD aislado, clonazepam o pramipexol frente a no tratar; rivastigmina transdérmica si además hay deterioro cognitivo leve. En RBD secundario a una enfermedad: clonazepam, o rivastigmina transdérmica si hay enfermedad de Parkinson. La guía no recomienda la estimulación cerebral profunda para tratar el RBD. La elección y la dosis las define el médico; la app no las indica',
+        'A valorar por el médico (guía AASM 2023, recomendaciones condicionales, no fuertes): en RBD aislado, clonazepam, melatonina de liberación inmediata o pramipexol frente a no tratar; rivastigmina transdérmica si además hay deterioro cognitivo leve. En RBD secundario a una enfermedad: clonazepam o melatonina de liberación inmediata, o rivastigmina transdérmica si hay enfermedad de Parkinson. La guía no recomienda la estimulación cerebral profunda para tratar el RBD. La elección y la dosis las define el médico; la app no las indica',
         'RBD inducido por fármacos: la guía AASM 2023 sugiere (condicional) suspender el fármaco responsable en lugar de continuarlo; a valorar por el médico (no suspender por cuenta propia)',
         'Evaluar y tratar comorbidos: SAHOS, depresión, ansiedad',
         'Fármacos que pueden precipitar RBD (antidepresivos ISRS/IRSN, betabloqueantes): a revisar con el médico, sin suspenderlos por cuenta propia',
@@ -227,7 +232,7 @@ export function getParasomniasRecommendations(
         'Evitar posiciones que podrían causar caídas',
       ],
       reference:
-        'Howell M et al. AASM clinical practice guideline (RBD). J Clin Sleep Med. 2023;19(4):759-768. DOI: 10.5664/jcsm.10424. PMID 36515157. Revisión sistemática: PMID 36515150. Iranzo A et al. Lancet Neurol. 2013;12(5):443-453. DOI: 10.1016/S1474-4422(13)70038-8',
+        'Howell M et al. AASM clinical practice guideline (RBD). J Clin Sleep Med. 2023;19(4):759-768. DOI: 10.5664/jcsm.10424. PMID 36515157. Revisión sistemática: PMID 36515150. Iranzo A et al. Lancet Neurol. 2013;12(5):443-453. DOI: 10.1016/S1474-4422(13)70056-5. PMID 23562390',
     },
     nightmares: {
       diagnosis: 'nightmares',

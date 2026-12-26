@@ -14,6 +14,9 @@
  */
 
 import { describe, test, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { REFERENCES } from '../src/references';
 import { scoreCSD8 } from '../src/scoring/csd8';
 import { scoreESS } from '../src/scoring/ess';
 import { scoreSTOPBANG } from '../src/scoring/stop-bang';
@@ -402,28 +405,57 @@ describe('Recommendations Engine', () => {
     expect(allRecs.some(rec => rec.id === 'melatonin')).toBe(false);
   });
 
-  test('melatonina: solo mayores de 55, dosis 4 mg', () => {
+  test('melatonina: solo desde los 55 años inclusive, dosis 4 mg', () => {
     const find = (age?: number, blocked: string[] = [], total = 16) =>
       generateRecommendations('onset', blocked, total, false, false, age)
         .adjunctive.find(rec => rec.id === 'melatonin');
     expect(find()).toBeUndefined();
-    expect(find(55)).toBeUndefined();
+    expect(find(54)).toBeUndefined();
+    expect(find(55)?.dosage).toMatch(/^4 mg/);
+    expect(find(55)?.timing).toBe('3 horas antes de acostarse');
+    expect(find(55)?.description).toMatch(/2 mg de liberación prolongada 2 h antes/);
     expect(find(56)?.dosage).toMatch(/^4 mg/);
     expect(find(70, ['melatonin'])).toBeUndefined();
     expect(find(70, ['ALL_SUPPLEMENTS'])).toBeUndefined();
     expect(find(70, [], 12)).toBeUndefined();
   });
 
-  test('melatonina 4 mg en todos los trastornos circadianos', () => {
-    for (const d of ['dswpd', 'aswpd', 'non24', 'iswrd'] as const) {
-      expect(getCircadianRecommendations(d).melatoninRegimen?.dosage).toBe('4 mg');
+  test('melatonina circadiana: solo donde la guía AASM 2015 (PMID 26414986) la respalda, con 4 mg y 3 h antes', () => {
+    const dswpd = getCircadianRecommendations('dswpd').melatoninRegimen;
+    expect(dswpd?.dosage).toBe('4 mg');
+    expect(dswpd?.timing).toBe('3 horas antes de acostarse');
+    expect(dswpd?.notes).toMatch(/26414986/);
+    // Non-24: solo en ciegos
+    const blind = getCircadianRecommendations('non24', { hasBlindness: true }).melatoninRegimen;
+    expect(blind?.dosage).toBe('4 mg');
+    expect(blind?.timing).toBe('3 horas antes de acostarse');
+    const sighted = getCircadianRecommendations('non24');
+    expect(sighted.melatoninRegimen).toBeUndefined();
+    expect(sighted.melatoninNote).toMatch(/ciegos/);
+    // ISWRD: solo niños/adolescentes con trastorno neurológico
+    const kid = getCircadianRecommendations('iswrd', { isChildOrAdolescent: true, hasNeurologicalDisorder: true });
+    expect(kid.melatoninRegimen?.timing).toBe('3 horas antes de acostarse');
+    expect(kid.melatoninRegimen?.notes).toMatch(/niños y adolescentes/);
+    const adult = getCircadianRecommendations('iswrd');
+    expect(adult.melatoninRegimen).toBeUndefined();
+    expect(adult.melatoninNote).toMatch(/a valorar por el médico/);
+    // ASWPD: la guía no emite recomendación
+    const aswpd = getCircadianRecommendations('aswpd');
+    expect(aswpd.melatoninRegimen).toBeUndefined();
+    expect(aswpd.melatoninNote).toMatch(/no emite recomendación/);
+    expect(aswpd.melatoninNote).toMatch(/a valorar por el médico/);
+  });
+
+  test('ISWRD con demencia o deterioro cognitivo: la guía recomienda NO usar melatonina', () => {
+    for (const ctx of [{ hasDementiaOrCognitiveImpairment: true }, { hasDementiaOrCognitiveImpairment: true, isChildOrAdolescent: true, hasNeurologicalDisorder: true }]) {
+      const p = getCircadianRecommendations('iswrd', ctx);
+      expect(p.melatoninRegimen).toBeUndefined();
+      expect(p.melatoninNote).toMatch(/NO usar melatonina/);
+      expect(p.melatoninNote).toMatch(/derivar al médico/);
     }
   });
 
-  test('melatonina: «3 horas antes de acostarse» en circadianos y en la ficha general', () => {
-    for (const d of ['dswpd', 'aswpd', 'non24', 'iswrd'] as const) {
-      expect(getCircadianRecommendations(d).melatoninRegimen?.timing).toBe('3 horas antes de acostarse');
-    }
+  test('melatonina: «3 horas antes de acostarse» en la ficha general', () => {
     const rec = generateRecommendations('onset', [], 16, false, false, 70)
       .adjunctive.find(r => r.id === 'melatonin');
     expect(rec?.timing).toBe('3 horas antes de acostarse');
@@ -457,8 +489,30 @@ describe('Recommendations Engine', () => {
     expect(r.reference).toMatch(/36515157/);
   });
 
-  test('trastorno de conducta REM sin melatonina', () => {
-    expect(JSON.stringify(getParasomniasRecommendations('rbd'))).not.toMatch(/melatonin/i);
+  test('RBD: melatonina de liberación inmediata a valorar por el médico (guía AASM 2023, condicional), sin dosis', () => {
+    const r = getParasomniasRecommendations('rbd');
+    const t = r.interventions.join(' ');
+    expect(t).toMatch(/melatonina de liberación inmediata/i);
+    expect(t).toMatch(/aislado[^.]*clonazepam, melatonina de liberación inmediata o pramipexol/i);
+    expect(t).toMatch(/secundario[^.]*clonazepam o melatonina de liberación inmediata/i);
+    expect(t).toMatch(/no las indica|la app no los indica|la app no las indica/i);
+    expect(JSON.stringify(r)).not.toMatch(/\d+\s?mg/i);
+    expect(r.reference).toMatch(/36515157/);
+  });
+
+  test('referencia Iranzo del RBD: PMID, revista y texto coinciden (Lancet Neurol 2013, PMID 23562390)', () => {
+    const ref = REFERENCES.REF_RBD_IRANZO;
+    expect(ref.pmid).toBe('23562390');
+    expect(ref.doi).toBe('10.1016/S1474-4422(13)70056-5');
+    expect(ref.citation).toMatch(/Lancet Neurol\. 2013;12\(5\):443-453/);
+    expect(JSON.stringify(getParasomniasRecommendations('rbd'))).not.toMatch(/70038|26263571/);
+  });
+
+  test('ánimo: el bundle legacy usa PHQ-9 (no EMQ)', () => {
+    const src = readFileSync(resolve(__dirname, '../legacy-bundle/somnosalud-engine.js'), 'utf8');
+    expect(src).toMatch(/function scorePHQ9/);
+    expect(src).not.toMatch(/EMQ/);
+    expect(src).toMatch(/ageYears >= 55/);
   });
 
   test('blocked supplements → no supplements in results', () => {

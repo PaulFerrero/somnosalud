@@ -45,6 +45,7 @@ export { calculatePrecision } from './engine/precision';
 export { classifyEMA, getEMADifferentials, emaAlgorithm } from './engine/ema';
 export { screenParasomnias, getRBDRisk, getParasomniasRecommendations } from './engine/parasomnias';
 export { classifyCircadianDisorder, getCircadianRecommendations, differentiateInsomniaVsCircadian } from './engine/circadian-disorders';
+export type { CircadianContext } from './engine/circadian-disorders';
 export { screenRLS, assessIronStatus, getRLSRecommendations, assessAugmentationRisk, differentiatRLSMimics } from './engine/rls';
 export { getSAHOSTreatmentLadder, getTreatmentOption, recommendSAHOSTreatment } from './engine/sahos-treatment';
 export { getSleepStageInfo, getSleepStageNorms, getSleepStageModulators } from './engine/sleep-stages';
