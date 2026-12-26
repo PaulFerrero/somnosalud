@@ -24,7 +24,7 @@
  */
 
 import type { SleepData } from '../types';
-import { CSD8_CUTOFFS } from '../scoring/csd8';
+import { CSD8_CUTOFFS, assertCSD8Total } from '../scoring/csd8';
 
 export type InsomniaPhenotype = 'onset' | 'maintenance' | 'mixed' | 'none';
 
@@ -63,6 +63,8 @@ export function classifyInsomniaPhenotype(
   sleepData: SleepData,
   csd8TotalScore: number
 ): PhenotypeResult {
+  assertCSD8Total(csd8TotalScore);
+
   // CSD-8 hasta 6: no hay insomnio clínico
   if (csd8TotalScore < CSD8_CUTOFFS.insomnia) {
     const se = sleepEfficiency(sleepData.totalSleepHours, sleepData.timeInBedHours);
@@ -79,7 +81,7 @@ export function classifyInsomniaPhenotype(
         sleepEfficiencyPercent: se,
       },
       clinicalNote: `CSD-8 = ${csd8TotalScore} (<${CSD8_CUTOFFS.insomnia}). No se alcanza umbral clínico de insomnio. Eficiencia del sueño: ${se}%.`,
-      reference: 'AASM. ICSD-3. 2014.',
+      reference: 'Corte CSD-8 (instrumento propio, no validado).',
     };
   }
 

@@ -33,7 +33,7 @@
  * @version 1.0.0
  */
 
-import { CSD8_CUTOFFS } from '../scoring/csd8';
+import { CSD8_CUTOFFS, assertCSD8Total } from '../scoring/csd8';
 import type { InsomniaPhenotype } from './phenotype';
 
 // ─── Types ──────────────────────────────────────────────────────
@@ -201,6 +201,8 @@ export function generateRecommendations(
   hasAnxiety: boolean = false,
   hasDepression: boolean = false
 ): RecommendationSet {
+  assertCSD8Total(csd8Total);
+
   if (phenotype === 'none') {
     return {
       primary: [],

@@ -30,7 +30,7 @@
 
 // ─── Types ──────────────────────────────────────────────────────
 
-import { CSD8_CUTOFFS } from '../scoring/csd8';
+import { CSD8_CUTOFFS, assertCSD8Total } from '../scoring/csd8';
 
 export type RiskLevel = 'severe' | 'intermediate' | 'low';
 
@@ -160,6 +160,7 @@ function evaluateFlags(inputs: RiskInputs): RiskFlag[] {
 // ─── Determinación del nivel de riesgo ──────────────────────────
 
 export function assessRisk(inputs: RiskInputs): RiskAssessment {
+  assertCSD8Total(inputs.csd8Total);
   const flags = evaluateFlags(inputs);
   const triggered = flags.filter(f => f.triggered);
   const highCount = triggered.filter(f => f.severity === 'high').length;

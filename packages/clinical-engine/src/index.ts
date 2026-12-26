@@ -9,15 +9,17 @@
  *
  * Todos los algoritmos, puntos de corte y recomendaciones
  * están respaldados por publicaciones científicas indexadas
- * con DOI y PMID verificables.
+ * con DOI y PMID verificables, salvo el CSD-8 (instrumento propio, no validado).
  *
  * @author SomnoSalud Team
  * @version 1.0.0
  * @license Proprietary
  */
 
-// ─── Scoring de instrumentos validados ──────────────────────────
+// ─── Instrumento propio, NO validado ────────────────────────────
 export { scoreCSD8, CSD8_ITEMS, CSD8_OPTIONS, CSD8_STEM, CSD8_CUTOFFS } from './scoring/csd8';
+
+// ─── Scoring de instrumentos validados ──────────────────────────
 export { scoreESS, ESS_ITEMS, ESS_OPTIONS } from './scoring/ess';
 export { scoreSTOPBANG, STOPBANG_MANUAL_ITEMS, STOPBANG_AUTO_ITEMS } from './scoring/stop-bang';
 export { scorePHQ9, PHQ9_ITEMS, PHQ9_OPTIONS, PHQ9_STEM } from './scoring/phq9';

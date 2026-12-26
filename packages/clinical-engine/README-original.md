@@ -80,7 +80,7 @@ Referencia principal: Buscemi N et al. J Gen Intern Med. 2007;22(7):1024-1034 (s
 - `onset`: Latencia ≥ 30 min (ICSD-3)
 - `maintenance`: Despertares ≥ 2 o despertar temprano ≥ 30 min
 - `mixed`: Ambos criterios
-- `none`: ISI < 8
+- `none`: CSD-8 < 7 (instrumento propio, no validado)
 
 **Recomendaciones** (`generateRecommendations`):
 
@@ -227,7 +227,7 @@ const phenotype = classifyInsomniaPhenotype(
 const recs = generateRecommendations(phenotype.phenotype, ...);
 
 // 5. Risk assessment
-const risk = assessRisk({ isiTotal: 21, ... });
+const risk = assessRisk({ csd8Total: 21, ... });
 
 // 6. Specialized modules
 

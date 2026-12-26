@@ -1,7 +1,8 @@
 /**
  * CSD-8 — Cuestionario SomnoSalud de Descanso
- * Instrumento propio, NO validado. Cortes firmados por el Dr. Pablo Ferrero el 25/12/2026
- * (criterio clínico, sin estudio de validación). Alimenta fenotipo, riesgo, suplementos y precisión.
+ * Instrumento propio, NO validado. Firmados por el Dr. Pablo Ferrero el 25/12/2026 (criterio clínico,
+ * sin estudio de validación): las bandas, insomnio desde 7 y suplementos desde 13.
+ * NO firmado: bandera de riesgo severo desde 19.
  */
 
 export const CSD8_STEM = 'Pensá en los últimos 7 días. ¿Cuántas noches o días te pasó cada una de estas cosas?';
@@ -34,9 +35,20 @@ const BANDS = [
   { max: 24, label: 'Dificultad marcada' },
 ];
 
+/** Frena totales ausentes, NaN o fuera de 0-24 (p. ej. un ISI viejo) antes de decidir conductas. */
+export function assertCSD8Total(total: number): void {
+  if (!Number.isInteger(total) || total < 0 || total > 24) {
+    throw new Error(`Total CSD-8 inválido: ${total}. Debe ser un entero entre 0 y 24`);
+  }
+}
+
 export function scoreCSD8(responses: number[], overThreeMonths: boolean) {
-  if (responses.length !== 8 || !responses.every((v) => Number.isInteger(v) && v >= 0 && v <= 3)) {
+  // Array.from convierte los huecos en undefined; every() sobre el original los saltearía
+  if (responses.length !== 8 || !Array.from(responses).every((v) => Number.isInteger(v) && v >= 0 && v <= 3)) {
     throw new Error('CSD-8 requiere 8 respuestas enteras entre 0 y 3');
+  }
+  if (typeof overThreeMonths !== 'boolean') {
+    throw new Error('CSD-8 requiere saber si el problema lleva más de 3 meses');
   }
   const totalScore = responses.reduce((a, b) => a + b, 0);
   const chronicityFlag =

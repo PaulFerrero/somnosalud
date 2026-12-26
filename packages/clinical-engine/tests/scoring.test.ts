@@ -14,6 +14,7 @@
  */
 
 import { describe, test, expect } from 'vitest';
+import { scoreCSD8 } from '../src/scoring/csd8';
 import { scoreISI } from '../src/scoring/isi';
 import { scoreESS } from '../src/scoring/ess';
 import { scoreSTOPBANG } from '../src/scoring/stop-bang';
@@ -397,6 +398,30 @@ describe('Insomnia Phenotype Classifier', () => {
 // ═══════════════════════════════════════════════════════════════
 // Recommendations Engine
 // ═══════════════════════════════════════════════════════════════
+
+describe('CSD-8 puntaje y entradas inválidas', () => {
+  test('suma, bandas y tope', () => {
+    expect(scoreCSD8([3, 3, 0, 0, 0, 0, 0, 0], false).label).toBe('Sin problema relevante');
+    expect(scoreCSD8([3, 3, 1, 0, 0, 0, 0, 0], false).label).toBe('Dificultad leve');
+    expect(scoreCSD8([3, 3, 3, 3, 3, 3, 3, 3], true).totalScore).toBe(24);
+  });
+  test('cronicidad', () => {
+    expect(scoreCSD8([2, 0, 0, 1, 0, 0, 0, 0], true).chronicityFlag).toBe(true);
+    expect(scoreCSD8([2, 0, 0, 1, 0, 0, 0, 0], false).chronicityFlag).toBe(false);
+    expect(() => scoreCSD8([0, 0, 0, 0, 0, 0, 0, 0], undefined as any)).toThrow();
+  });
+  test('incompleto o fuera de rango frena', () => {
+    const soloUno: number[] = new Array(8); soloUno[7] = 3;
+    expect(() => scoreCSD8(new Array(8), false)).toThrow();
+    expect(() => scoreCSD8(soloUno, false)).toThrow();
+    expect(() => scoreCSD8([0, 0, 0, 0, 0, 0, 0, 4], false)).toThrow();
+    for (const n of [NaN, 25, -1, undefined as any]) {
+      expect(() => generateRecommendations('mixed', [], n)).toThrow();
+      expect(() => classifyInsomniaPhenotype({ sleepLatencyMinutes: 45, nightAwakenings: 0, earlyMorningAwakeningMinutes: 0, totalSleepHours: 6, timeInBedHours: 8 }, n)).toThrow();
+      expect(() => assessRisk({ csd8Total: n, essTotal: 0, stopBangTotal: 0, phq9Total: 0, gad7Total: 0, dass21StressScore: 0, bmi: 23, sleepEfficiencyPercent: 90 })).toThrow();
+    }
+  });
+});
 
 describe('CSD-8 cortes firmados', () => {
   const sleep = { sleepLatencyMinutes: 45, nightAwakenings: 0, earlyMorningAwakeningMinutes: 0, totalSleepHours: 6, timeInBedHours: 8 };
