@@ -56,7 +56,16 @@ export interface SleepData {
 // RESPUESTAS A CUESTIONARIOS
 // ============================================================
 
-/** ISI: 7 ítems, cada uno 0-4 */
+/** CSD-8: 8 ítems, cada uno 0-3 */
+export type CSD8Responses = [number, number, number, number, number, number, number, number];
+export interface CSD8Result {
+  totalScore: number;
+  label: string;
+  chronicityFlag: boolean;
+  validated: false;
+}
+
+/** ISI: 7 ítems, cada uno 0-4 (ya no se usa en la evaluación) */
 export type ISIResponses = [number, number, number, number, number, number, number];
 
 /** ESS: 8 ítems, cada uno 0-3 */
@@ -301,7 +310,8 @@ export interface FullEvaluationInput {
   patient: PatientProfile;
   safety: SafetyScreening;
   sleep: SleepData;
-  isi: ISIResponses;
+  csd8: CSD8Responses;
+  insomniaOverThreeMonths: boolean;
   ess: ESSResponses;
   stopBangManual: STOPBANGManualResponses;
   phq9: PHQ9Responses;
@@ -314,7 +324,7 @@ export interface FullEvaluationInput {
 
 export interface FullEvaluationResult {
   bmi: BMIResult;
-  isi: ISIResult;
+  csd8: CSD8Result;
   ess: ESSResult;
   stopBang: STOPBANGResult;
   phq9: PHQ9Result;

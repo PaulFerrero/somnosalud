@@ -362,12 +362,12 @@ describe('Insomnia Phenotype Classifier', () => {
     timeInBedHours: 8,
   };
 
-  test('ISI <8 → no insomnia', () => {
-    const r = classifyInsomniaPhenotype(baseSleep, 5);
+  test('CSD-8 6 → no insomnia', () => {
+    const r = classifyInsomniaPhenotype(baseSleep, 6);
     expect(r.phenotype).toBe('none');
   });
 
-  test('high latency + ISI ≥8 → onset', () => {
+  test('high latency + CSD-8 ≥7 → onset', () => {
     const r = classifyInsomniaPhenotype(
       { ...baseSleep, sleepLatencyMinutes: 45 },
       15
@@ -376,7 +376,7 @@ describe('Insomnia Phenotype Classifier', () => {
     expect(r.hasOnsetComponent).toBe(true);
   });
 
-  test('frequent awakenings + ISI ≥8 → maintenance', () => {
+  test('frequent awakenings + CSD-8 ≥7 → maintenance', () => {
     const r = classifyInsomniaPhenotype(
       { ...baseSleep, nightAwakenings: 3 },
       16
@@ -385,7 +385,7 @@ describe('Insomnia Phenotype Classifier', () => {
     expect(r.hasMaintenanceComponent).toBe(true);
   });
 
-  test('both patterns + ISI ≥8 → mixed', () => {
+  test('both patterns + CSD-8 ≥7 → mixed', () => {
     const r = classifyInsomniaPhenotype(
       { ...baseSleep, sleepLatencyMinutes: 40, nightAwakenings: 3 },
       18
@@ -398,26 +398,48 @@ describe('Insomnia Phenotype Classifier', () => {
 // Recommendations Engine
 // ═══════════════════════════════════════════════════════════════
 
+describe('CSD-8 cortes firmados', () => {
+  const sleep = { sleepLatencyMinutes: 45, nightAwakenings: 0, earlyMorningAwakeningMinutes: 0, totalSleepHours: 6, timeInBedHours: 8 };
+  const supp = (n: number) => {
+    const r = generateRecommendations('mixed', [], n);
+    return [...r.primary, ...r.adjunctive, ...r.optional].some(x => x.category === 'supplement');
+  };
+  test('6 no es insomnio, 7 sí', () => {
+    expect(classifyInsomniaPhenotype(sleep, 6).phenotype).toBe('none');
+    expect(classifyInsomniaPhenotype(sleep, 7).phenotype).toBe('onset');
+  });
+  test('suplementos: 12 no, 13 sí', () => {
+    expect(supp(12)).toBe(false);
+    expect(supp(13)).toBe(true);
+  });
+  test('bandera severa: 18 no, 19 sí', () => {
+    const flag = (n: number) => assessRisk({ csd8Total: n, essTotal: 0, stopBangTotal: 0, phq9Total: 0, gad7Total: 0, dass21StressScore: 0, bmi: 23, sleepEfficiencyPercent: 90 })
+      .triggeredFlags.some(f => f.code === 'RF-CSD8');
+    expect(flag(18)).toBe(false);
+    expect(flag(19)).toBe(true);
+  });
+});
+
 describe('Recommendations Engine', () => {
   test('phenotype none → no recommendations', () => {
-    const r = generateRecommendations('none', []);
+    const r = generateRecommendations('none', [], 3);
     expect(r.primary.length).toBe(0);
   });
 
   test('onset phenotype → excludes melatonin (circadian/jetlag only)', () => {
-    const r = generateRecommendations('onset', []);
+    const r = generateRecommendations('onset', [], 16);
     const allRecs = [...r.primary, ...r.adjunctive, ...r.optional];
     expect(allRecs.some(rec => rec.id === 'melatonin')).toBe(false);
   });
 
   test('blocked supplements → no supplements in results', () => {
-    const r = generateRecommendations('mixed', ['ALL_SUPPLEMENTS']);
+    const r = generateRecommendations('mixed', ['ALL_SUPPLEMENTS'], 16);
     const allRecs = [...r.primary, ...r.adjunctive, ...r.optional];
     expect(allRecs.every(rec => rec.category === 'behavioral')).toBe(true);
   });
 
   test('anxiety flag → relaxation boosted to primary', () => {
-    const r = generateRecommendations('onset', [], true, false);
+    const r = generateRecommendations('onset', [], 16, true, false);
     expect(r.primary.some(rec => rec.id === 'relaxation')).toBe(true);
   });
 });
@@ -429,7 +451,7 @@ describe('Recommendations Engine', () => {
 describe('Risk Integrator', () => {
   test('all normal → low risk', () => {
     const r = assessRisk({
-      isiTotal: 5, essTotal: 6, stopBangTotal: 1,
+      csd8Total: 5, essTotal: 6, stopBangTotal: 1,
       phq9Total: 3, gad7Total: 2,
       dass21StressScore: 10, bmi: 23, sleepEfficiencyPercent: 90,
     });
@@ -439,7 +461,7 @@ describe('Risk Integrator', () => {
 
   test('high STOP-BANG → severe + PSG referral', () => {
     const r = assessRisk({
-      isiTotal: 10, essTotal: 12, stopBangTotal: 6,
+      csd8Total: 10, essTotal: 12, stopBangTotal: 6,
       phq9Total: 3, gad7Total: 2,
       dass21StressScore: 10, bmi: 36, sleepEfficiencyPercent: 80,
     });

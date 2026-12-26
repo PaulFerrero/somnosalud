@@ -4,11 +4,11 @@
  * Clasifica el tipo de insomnio del paciente basado en sus
  * respuestas sobre patrones de sueño.
  *
- * FENOTIPOS (basado en ICSD-3 e ISI):
+ * FENOTIPOS (basado en ICSD-3 y CSD-8):
  * - Insomnio de inicio (onset): dificultad para conciliar el sueño
  * - Insomnio de mantenimiento (maintenance): despertares nocturnos
  * - Insomnio mixto (mixed): ambos patrones
- * - Sin insomnio clínico (none): ISI <8
+ * - Sin insomnio clínico (none): CSD-8 <7
  *
  * REFERENCIA:
  * American Academy of Sleep Medicine. International Classification
@@ -24,6 +24,7 @@
  */
 
 import type { SleepData } from '../types';
+import { CSD8_CUTOFFS } from '../scoring/csd8';
 
 export type InsomniaPhenotype = 'onset' | 'maintenance' | 'mixed' | 'none';
 
@@ -60,10 +61,10 @@ function sleepEfficiency(totalSleepHours: number, timeInBedHours: number): numbe
 
 export function classifyInsomniaPhenotype(
   sleepData: SleepData,
-  isiTotalScore: number
+  csd8TotalScore: number
 ): PhenotypeResult {
-  // Si ISI <8, no hay insomnio clínico
-  if (isiTotalScore < 8) {
+  // CSD-8 hasta 6: no hay insomnio clínico
+  if (csd8TotalScore < CSD8_CUTOFFS.insomnia) {
     const se = sleepEfficiency(sleepData.totalSleepHours, sleepData.timeInBedHours);
     return {
       phenotype: 'none',
@@ -77,7 +78,7 @@ export function classifyInsomniaPhenotype(
         totalSleepHours: sleepData.totalSleepHours,
         sleepEfficiencyPercent: se,
       },
-      clinicalNote: `ISI = ${isiTotalScore} (<8). No se alcanza umbral clínico de insomnio. Eficiencia del sueño: ${se}%.`,
+      clinicalNote: `CSD-8 = ${csd8TotalScore} (<${CSD8_CUTOFFS.insomnia}). No se alcanza umbral clínico de insomnio. Eficiencia del sueño: ${se}%.`,
       reference: 'AASM. ICSD-3. 2014.',
     };
   }
@@ -100,9 +101,9 @@ export function classifyInsomniaPhenotype(
     phenotype = 'maintenance';
     phenotypeLabel = 'Insomnio de mantenimiento (despertares / despertar precoz)';
   } else {
-    // ISI ≥8 pero sin patrón claro → clasificar como mixto leve
+    // CSD-8 ≥7 pero sin patrón claro → clasificar como mixto leve
     phenotype = 'mixed';
-    phenotypeLabel = 'Insomnio inespecífico (ISI elevado sin patrón dominante)';
+    phenotypeLabel = 'Insomnio inespecífico (CSD-8 elevado sin patrón dominante)';
   }
 
   const se = sleepEfficiency(sleepData.totalSleepHours, sleepData.timeInBedHours);
@@ -131,7 +132,7 @@ export function classifyInsomniaPhenotype(
       totalSleepHours: sleepData.totalSleepHours,
       sleepEfficiencyPercent: se,
     },
-    clinicalNote: `ISI = ${isiTotalScore}. Fenotipo: ${phenotypeLabel}. ${notes.join('. ')}.`,
+    clinicalNote: `CSD-8 = ${csd8TotalScore}. Fenotipo: ${phenotypeLabel}. ${notes.join('. ')}.`,
     reference: 'AASM. ICSD-3. 2014.',
   };
 }

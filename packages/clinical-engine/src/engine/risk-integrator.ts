@@ -12,7 +12,7 @@
  * MATRIZ DE FLAGS:
  * Flag                              | Fuente           | Umbral
  * ----------------------------------|------------------|------------------
- * Insomnio severo                   | ISI              | ≥22
+ * Insomnio severo                   | CSD-8            | ≥19
  * AOS riesgo alto                   | STOP-BANG        | ≥5
  * Somnolencia severa                | ESS              | ≥18
  * Depresión moderada+               | PHQ-9            | ≥10
@@ -29,6 +29,8 @@
  */
 
 // ─── Types ──────────────────────────────────────────────────────
+
+import { CSD8_CUTOFFS } from '../scoring/csd8';
 
 export type RiskLevel = 'severe' | 'intermediate' | 'low';
 
@@ -58,7 +60,7 @@ export interface RiskAssessment {
 // ─── Inputs ─────────────────────────────────────────────────────
 
 export interface RiskInputs {
-  isiTotal: number;
+  csd8Total: number;
   essTotal: number;
   stopBangTotal: number;
   phq9Total: number;
@@ -73,13 +75,13 @@ export interface RiskInputs {
 function evaluateFlags(inputs: RiskInputs): RiskFlag[] {
   return [
     {
-      code: 'RF-ISI',
+      code: 'RF-CSD8',
       name: 'Insomnio severo',
-      description: 'ISI ≥22 indica insomnio clínico severo',
-      source: 'ISI',
-      value: inputs.isiTotal,
-      threshold: '≥22',
-      triggered: inputs.isiTotal >= 22,
+      description: 'CSD-8 ≥19 indica dificultad marcada para dormir',
+      source: 'CSD-8',
+      value: inputs.csd8Total,
+      threshold: `≥${CSD8_CUTOFFS.severe}`,
+      triggered: inputs.csd8Total >= CSD8_CUTOFFS.severe,
       severity: 'high',
     },
     {
@@ -183,7 +185,7 @@ export function assessRisk(inputs: RiskInputs): RiskAssessment {
   if (triggered.some(f => f.code === 'RF-AOS')) {
     referralReasons.push('Alto riesgo de AOS → derivar a medicina del sueño para polisomnografía');
   }
-  if (triggered.some(f => f.code === 'RF-ISI')) {
+  if (triggered.some(f => f.code === 'RF-CSD8')) {
     referralReasons.push('Insomnio severo → considerar derivación a especialista en sueño');
   }
   if (triggered.some(f => f.code === 'RF-ESS')) {

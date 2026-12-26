@@ -17,8 +17,7 @@
  */
 
 // ─── Scoring de instrumentos validados ──────────────────────────
-export { scoreISI, ISI_ITEMS } from './scoring/isi';
-export { scoreCSD8, CSD8_ITEMS, CSD8_OPTIONS, CSD8_STEM } from './scoring/csd8';
+export { scoreCSD8, CSD8_ITEMS, CSD8_OPTIONS, CSD8_STEM, CSD8_CUTOFFS } from './scoring/csd8';
 export { scoreESS, ESS_ITEMS, ESS_OPTIONS } from './scoring/ess';
 export { scoreSTOPBANG, STOPBANG_MANUAL_ITEMS, STOPBANG_AUTO_ITEMS } from './scoring/stop-bang';
 export { scorePHQ9, PHQ9_ITEMS, PHQ9_OPTIONS, PHQ9_STEM } from './scoring/phq9';

@@ -32,7 +32,7 @@ export const REFERENCES: Record<string, ScientificReference> = {
     citation: 'Bastien CH, Vallières A, Morin CM. Validation of the Insomnia Severity Index as an outcome measure for insomnia research. Sleep Med. 2001;2(4):297-307.',
     doi: '10.1016/S1389-9457(00)00065-4',
     pmid: '11438246',
-    usedBy: ['scoring/isi.ts', 'engine/phenotype.ts'],
+    usedBy: ['scoring/isi.ts'],
     evidenceLevel: 'A',
     notes: 'Instrumento gold standard para evaluación de severidad del insomnio. Validado en múltiples idiomas. Puntos de corte: 0-7 sin insomnio, 8-14 subclínico, 15-21 moderado, 22-28 severo.',
   },

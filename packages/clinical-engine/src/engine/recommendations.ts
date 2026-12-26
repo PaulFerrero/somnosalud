@@ -33,6 +33,7 @@
  * @version 1.0.0
  */
 
+import { CSD8_CUTOFFS } from '../scoring/csd8';
 import type { InsomniaPhenotype } from './phenotype';
 
 // ─── Types ──────────────────────────────────────────────────────
@@ -189,12 +190,14 @@ const TREATMENT_DB: Recommendation[] = [
  *
  * @param phenotype - Fenotipo de insomnio clasificado
  * @param blockedIds - IDs bloqueados por safety rules (ej: ['melatonin', 'ALL_SUPPLEMENTS'])
+ * @param csd8Total - Total CSD-8 (0-24). Los suplementos aplican con más de 12 (corte firmado 25/12/2026)
  * @param hasAnxiety - GAD-7 ≥10 o DASS-21 ansiedad moderada+
  * @param hasDepression - PHQ-9 ≥10 o DASS-21 depresión moderada+
  */
 export function generateRecommendations(
   phenotype: InsomniaPhenotype,
   blockedIds: string[],
+  csd8Total: number,
   hasAnxiety: boolean = false,
   hasDepression: boolean = false
 ): RecommendationSet {
@@ -219,6 +222,9 @@ export function generateRecommendations(
     // Excluir tratamientos que NO aplican al protocolo de insomnio
     // (ej: melatonina → solo circadiano/jetlag, no insomnio general)
     if (t.excludeFromInsomniaProtocol) return false;
+
+    // Suplementos solo con CSD-8 mayor a 12
+    if (t.category === 'supplement' && !(csd8Total >= CSD8_CUTOFFS.supplements)) return false;
 
     // Bloqueos
     if (blockAll) return false;

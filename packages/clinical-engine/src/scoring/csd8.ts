@@ -1,7 +1,7 @@
 /**
  * CSD-8 — Cuestionario SomnoSalud de Descanso
- * Instrumento propio, NO validado: cortes provisorios, pendientes de firma médica.
- * No alimenta el fenotipo ni el riesgo (siguen usando ISI hasta que se definan los cortes).
+ * Instrumento propio, NO validado. Cortes firmados por el Dr. Pablo Ferrero el 25/12/2026
+ * (criterio clínico, sin estudio de validación). Alimenta fenotipo, riesgo, suplementos y precisión.
  */
 
 export const CSD8_STEM = 'Pensá en los últimos 7 días. ¿Cuántas noches o días te pasó cada una de estas cosas?';
@@ -23,6 +23,9 @@ export const CSD8_ITEMS = [
   { number: 7, text: 'Estuve irritable, sensible o con poca paciencia por haber dormido mal.' },
   { number: 8, text: 'Me preocupó de antemano cómo iba a dormir esa noche.' },
 ];
+
+/** Puntaje mínimo desde el que aplica cada conducta (más de 6 / más de 12 / banda marcada). */
+export const CSD8_CUTOFFS = { insomnia: 7, supplements: 13, severe: 19 } as const;
 
 const BANDS = [
   { max: 6, label: 'Sin problema relevante' },

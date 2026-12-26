@@ -39,7 +39,7 @@ export interface PrecisionResult {
 }
 
 export interface AvailableData {
-  hasISI: boolean;
+  hasCSD8: boolean;
   hasESS: boolean;
   hasSTOPBANG: boolean;
   hasPHQ9: boolean;
@@ -67,7 +67,7 @@ export function calculatePrecision(data: AvailableData): PrecisionResult {
 
   // ─── 1. Cuestionarios (40 pts) ────────────────────────────────
   const questionnaires = [
-    { has: data.hasISI, name: 'ISI', pts: 10 },
+    { has: data.hasCSD8, name: 'CSD-8', pts: 10 },
     { has: data.hasESS, name: 'ESS', pts: 6 },
     { has: data.hasSTOPBANG, name: 'STOP-BANG', pts: 6 },
     { has: data.hasPHQ9, name: 'PHQ-9', pts: 8 },
@@ -86,7 +86,7 @@ export function calculatePrecision(data: AvailableData): PrecisionResult {
 
   if (qMissing.length > 0) {
     qMissing.forEach(q => missing.push(`Cuestionario ${q.name} no completado`));
-    if (!data.hasISI) suggestions.push('Completar el ISI es esencial para evaluar la severidad del insomnio');
+    if (!data.hasCSD8) suggestions.push('Completar el CSD-8 es esencial para evaluar la severidad del insomnio');
     if (!data.hasPHQ9) suggestions.push('El PHQ-9 es necesario para evaluar depresión');
   }
 
