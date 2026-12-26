@@ -27,14 +27,12 @@ export const REFERENCES: Record<string, ScientificReference> = {
   // INSTRUMENTOS DE EVALUACIÓN VALIDADOS
   // ===================================================================
 
-  REF_ISI: {
-    id: 'REF_ISI',
-    citation: 'Bastien CH, Vallières A, Morin CM. Validation of the Insomnia Severity Index as an outcome measure for insomnia research. Sleep Med. 2001;2(4):297-307.',
-    doi: '10.1016/S1389-9457(00)00065-4',
-    pmid: '11438246',
-    usedBy: ['scoring/isi.ts'],
-    evidenceLevel: 'A',
-    notes: 'Instrumento gold standard para evaluación de severidad del insomnio. Validado en múltiples idiomas. Puntos de corte: 0-7 sin insomnio, 8-14 subclínico, 15-21 moderado, 22-28 severo.',
+  REF_CSD8: {
+    id: 'REF_CSD8',
+    citation: 'CSD-8, Cuestionario SomnoSalud de Descanso. Instrumento propio, no validado (8 ítems 0-3, total 0-24).',
+    usedBy: ['scoring/csd8.ts', 'engine/phenotype.ts', 'engine/recommendations.ts', 'engine/risk-integrator.ts'],
+    evidenceLevel: 'C',
+    notes: 'Cortes de criterio clínico firmados por el Dr. Pablo Ferrero el 25/12/2026, sin estudio de validación: 0-6 sin problema relevante, 7-12 leve, 13-18 moderada, 19-24 marcada.',
   },
 
   REF_ESS: {

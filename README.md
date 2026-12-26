@@ -14,7 +14,7 @@ somnosalud-platform/
 ├── packages/
 │   ├── clinical-engine/          # Motor TypeScript independiente del frontend
 │   │   ├── src/
-│   │   │   ├── scoring/          # ISI, ESS, STOP-BANG, PHQ-9, GAD-7, DASS-21, BMI
+│   │   │   ├── scoring/          # CSD-8, ESS, STOP-BANG, PHQ-9, GAD-7, DASS-21, BMI
 │   │   │   ├── safety/           # SAFE-010 a SAFE-040 (edad, embarazo, anticoagulantes)
 │   │   │   ├── engine/           # Phenotype, recommendations, risk-integrator,
 │   │   │   │                     # precision, ema, parasomnias, circadian, rls,
@@ -83,7 +83,7 @@ App SPA web para evaluación end-to-end de trastornos del sueño en 12 pasos:
 1. Welcome
 2. Profile (edad, sexo, peso, altura)
 3. Safety (embarazo, medicación, anticoagulantes, ideación suicida)
-4. ISI / ISQ — Insomnia Severity Index
+4. CSD-8 — Cuestionario SomnoSalud de Descanso (propio, no validado)
 5. STOP-BANG — riesgo apnea
 6. PHQ-9 / GAD-7 / DASS-21 — salud mental
 7. Sleep (latencia, despertares, calidad)

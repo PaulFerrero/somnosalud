@@ -32,8 +32,10 @@ var SomnoSalud = (() => {
     GAD7_ITEMS: () => GAD7_ITEMS,
     GAD7_OPTIONS: () => GAD7_OPTIONS,
     GAD7_STEM: () => GAD7_STEM,
-    ISQ_ITEMS: () => ISQ_ITEMS,
-    ISQ_OPTIONS: () => ISQ_OPTIONS,
+    CSD8_CUTOFFS: () => CSD8_CUTOFFS,
+    CSD8_ITEMS: () => CSD8_ITEMS,
+    CSD8_OPTIONS: () => CSD8_OPTIONS,
+    CSD8_STEM: () => CSD8_STEM,
     LAB_PARAMETERS: () => LAB_PARAMETERS,
     REFERENCES: () => REFERENCES,
     STOPBANG_AUTO_ITEMS: () => STOPBANG_AUTO_ITEMS,
@@ -60,12 +62,12 @@ var SomnoSalud = (() => {
     scoreEMQ: () => scoreEMQ,
     scoreESS: () => scoreESS,
     scoreGAD7: () => scoreGAD7,
-    scoreISQ: () => scoreISQ,
+    scoreCSD8: () => scoreCSD8,
     scoreSTOPBANG: () => scoreSTOPBANG,
     validateReferences: () => validateReferences
   });
 
-  // [REMOVED: función y datos de scoring legacy — reemplazados por ISQ]
+  // [REMOVED: función y datos de scoring legacy — reemplazados por CSD-8]
 
   // src/scoring/ess.ts
   var MIN_ITEM2 = 0;
@@ -196,74 +198,64 @@ var SomnoSalud = (() => {
 
   // [REMOVED: función y datos de screening emocional legacy — reemplazados por EMQ]
 
-  // src/scoring/isq.ts — SomnoSalud Insomnia Screening Questionnaire
-  // Basado en criterios ICSD-3 para trastorno de insomnio
-  var MIN_ITEM_ISQ = 0;
-  var MAX_ITEM_ISQ = 4;
-  var NUM_ITEMS_ISQ = 7;
-  var CUTOFFS_ISQ = [
-    { max: 7, severity: "no_insomnia", label: "Sin insomnio clínicamente significativo" },
-    { max: 14, severity: "mild", label: "Insomnio leve" },
-    { max: 21, severity: "moderate", label: "Insomnio moderado" },
-    { max: 28, severity: "severe", label: "Insomnio severo" }
+  // src/scoring/csd8.ts — Cuestionario SomnoSalud de Descanso (propio, no validado)
+  var CSD8_STEM = 'Pensá en los últimos 7 días. ¿Cuántas noches o días te pasó cada una de estas cosas?';
+
+  var CSD8_OPTIONS = [
+    { value: 0, label: 'Nunca' },
+    { value: 1, label: '1 o 2' },
+    { value: 2, label: '3 o 4' },
+    { value: 3, label: '5 a 7' },
   ];
-  function scoreISQ(responses) {
-    if (responses.length !== NUM_ITEMS_ISQ) {
-      throw new Error(`ISQ requiere exactamente ${NUM_ITEMS_ISQ} respuestas, recibidas: ${responses.length}`);
+
+  var CSD8_ITEMS = [
+    { number: 1, text: 'Me acosté con intención de dormir y el sueño tardó más de media hora en llegar.' },
+    { number: 2, text: 'Me desperté durante la noche y me costó volver a dormirme.' },
+    { number: 3, text: 'Abrí los ojos antes de la hora prevista y ya no pude seguir durmiendo.' },
+    { number: 4, text: 'Me levanté sintiendo que no había descansado.' },
+    { number: 5, text: 'Durante el día me faltó energía o me venció el cansancio.' },
+    { number: 6, text: 'Me costó concentrarme, recordar cosas o rendir en lo mío.' },
+    { number: 7, text: 'Estuve irritable, sensible o con poca paciencia por haber dormido mal.' },
+    { number: 8, text: 'Me preocupó de antemano cómo iba a dormir esa noche.' },
+  ];
+
+  /** Puntaje mínimo desde el que aplica cada conducta (más de 6 / más de 12 / banda marcada). */
+  var CSD8_CUTOFFS = { insomnia: 7, supplements: 13, severe: 19 };
+
+  const BANDS = [
+    { max: 6, label: 'Sin problema relevante' },
+    { max: 12, label: 'Dificultad leve' },
+    { max: 18, label: 'Dificultad moderada' },
+    { max: 24, label: 'Dificultad marcada' },
+  ];
+
+  /** Frena totales ausentes, NaN o fuera de 0-24 (p. ej. un puntaje de la escala anterior, 0-28) antes de decidir conductas. */
+  function assertCSD8Total(total) {
+    if (!Number.isInteger(total) || total < 0 || total > 24) {
+      throw new Error(`Total CSD-8 inválido: ${total}. Debe ser un entero entre 0 y 24`);
     }
-    for (let i = 0; i < NUM_ITEMS_ISQ; i++) {
-      const val = responses[i];
-      if (!Number.isInteger(val) || val < MIN_ITEM_ISQ || val > MAX_ITEM_ISQ) {
-        throw new Error(`ISQ ítem ${i + 1}: valor ${val} fuera de rango [${MIN_ITEM_ISQ}-${MAX_ITEM_ISQ}]`);
-      }
+  }
+
+  function scoreCSD8(responses, overThreeMonths) {
+    // Array.from convierte los huecos en undefined; every() sobre el original los saltearía
+    if (responses.length !== 8 || !Array.from(responses).every((v) => Number.isInteger(v) && v >= 0 && v <= 3)) {
+      throw new Error('CSD-8 requiere 8 respuestas enteras entre 0 y 3');
     }
-    const totalScore = responses.reduce((sum, val) => sum + val, 0);
-    const classification = CUTOFFS_ISQ.find((c) => totalScore <= c.max);
+    if (typeof overThreeMonths !== 'boolean') {
+      throw new Error('CSD-8 requiere saber si el problema lleva más de 3 meses');
+    }
+    const totalScore = responses.reduce((a, b) => a + b, 0);
+    const chronicityFlag =
+      overThreeMonths &&
+      responses.slice(0, 3).some((v) => v >= 2) &&
+      responses.slice(3, 7).some((v) => v >= 1);
     return {
       totalScore,
-      severity: classification.severity,
-      severityLabel: classification.label,
-      itemScores: [...responses],
-      reference: "American Academy of Sleep Medicine. International Classification of Sleep Disorders, 3rd ed. 2014."
+      label: BANDS.find((b) => totalScore <= b.max).label,
+      chronicityFlag,
+      validated: false,
     };
   }
-  var ISQ_ITEMS = [
-    {
-      number: 1,
-      text: "¿Cuán difícil le ha resultado iniciar el sueño cuando se acuesta?"
-    },
-    {
-      number: 2,
-      text: "¿Cuán difícil le ha resultado permanecer dormido/a durante toda la noche?"
-    },
-    {
-      number: 3,
-      text: "¿Con qué frecuencia se despierta muy temprano por la mañana, antes de su hora deseada?"
-    },
-    {
-      number: 4,
-      text: "¿Cuán satisfecho/a se siente con la cantidad y calidad de su sueño actual?"
-    },
-    {
-      number: 5,
-      text: "¿En qué medida su patrón de sueño afecta su capacidad para funcionar durante el día?"
-    },
-    {
-      number: 6,
-      text: "¿Cuánta preocupación o angustia le causa su situación actual de sueño?"
-    },
-    {
-      number: 7,
-      text: "¿Qué tan notorio o evidente es su problema de sueño para las personas a su alrededor?"
-    }
-  ];
-  var ISQ_OPTIONS = [
-    { value: 0, label: "Nada / Muy satisfecho" },
-    { value: 1, label: "Leve" },
-    { value: 2, label: "Moderado" },
-    { value: 3, label: "Considerable" },
-    { value: 4, label: "Severo / Muy insatisfecho" }
-  ];
 
   // src/scoring/emq.ts — SomnoSalud Emotional Mood Questionnaire
   // Instrumento original basado en criterios DSM-5 para Trastorno Depresivo Mayor
@@ -655,8 +647,9 @@ var SomnoSalud = (() => {
     if (timeInBedHours <= 0) return 0;
     return Math.round(totalSleepHours / timeInBedHours * 100 * 10) / 10;
   }
-  function classifyInsomniaPhenotype(sleepData, isqTotalScore) {
-    if (isqTotalScore < 8) {
+  function classifyInsomniaPhenotype(sleepData, csd8TotalScore) {
+    assertCSD8Total(csd8TotalScore);
+    if (csd8TotalScore < CSD8_CUTOFFS.insomnia) {
       const se2 = sleepEfficiency(sleepData.totalSleepHours, sleepData.timeInBedHours);
       return {
         phenotype: "none",
@@ -670,7 +663,7 @@ var SomnoSalud = (() => {
           totalSleepHours: sleepData.totalSleepHours,
           sleepEfficiencyPercent: se2
         },
-        clinicalNote: `ISQ = ${isqTotalScore} (<8). No se alcanza umbral cl\xEDnico de insomnio. Eficiencia del sue\xF1o: ${se2}%.`,
+        clinicalNote: `CSD-8 = ${csd8TotalScore} (<${CSD8_CUTOFFS.insomnia}). No se alcanza umbral cl\xEDnico de insomnio. Eficiencia del sue\xF1o: ${se2}%.`,
         reference: "AASM. ICSD-3. 2014."
       };
     }
@@ -689,7 +682,7 @@ var SomnoSalud = (() => {
       phenotypeLabel = "Insomnio de mantenimiento (despertares / despertar precoz)";
     } else {
       phenotype = "mixed";
-      phenotypeLabel = "Insomnio inespec\xEDfico (ISQ elevado sin patr\xF3n dominante)";
+      phenotypeLabel = "Insomnio inespec\xEDfico (CSD-8 elevado sin patr\xF3n dominante)";
     }
     const se = sleepEfficiency(sleepData.totalSleepHours, sleepData.timeInBedHours);
     const notes = [];
@@ -715,7 +708,7 @@ var SomnoSalud = (() => {
         totalSleepHours: sleepData.totalSleepHours,
         sleepEfficiencyPercent: se
       },
-      clinicalNote: `ISQ = ${isqTotalScore}. Fenotipo: ${phenotypeLabel}. ${notes.join(". ")}.`,
+      clinicalNote: `CSD-8 = ${csd8TotalScore}. Fenotipo: ${phenotypeLabel}. ${notes.join(". ")}.`,
       reference: "AASM. ICSD-3. 2014."
     };
   }
@@ -771,10 +764,10 @@ var SomnoSalud = (() => {
       category: "supplement",
       priority: "adjunctive",
       evidenceLevel: "A",
-      description: "Hormona reguladora del ritmo circadiano. NO indicada para el tratamiento del insomnio. Su uso se reserva para: (1) adelantar el ritmo circadiano (fase de sue\xF1o retrasada) y (2) manejo del jet lag. Excepci\xF3n: en mayores de 55 a\xF1os, un m\xE9dico puede prescribir melatonina de liberaci\xF3n prolongada (2 mg) a modo de prueba (Lemoine P et al. J Sleep Res. 2007;16(4):372-380).",
-      dosage: "0.5-3 mg de liberaci\xF3n r\xE1pida (circadiano/jetlag) \xF3 2 mg de liberaci\xF3n prolongada (\u226555 a\xF1os, solo con prescripci\xF3n m\xE9dica)",
+      description: "Hormona reguladora del ritmo circadiano. NO indicada para el tratamiento del insomnio. Su uso se reserva para: (1) adelantar el ritmo circadiano (fase de sue\xF1o retrasada) y (2) manejo del jet lag. Excepci\xF3n: en mayores de 55 a\xF1os se indica a dosis de 4 mg.",
+      dosage: "4 mg (solo trastornos circadianos, incluido jet lag, y mayores de 55 a\xF1os)",
       timing: "30-60 minutos antes de la hora objetivo de sue\xF1o",
-      duration: "Circadiano: 2-4 semanas hasta ajuste. Jet lag: 3-5 d\xEDas. LP \u226555 a\xF1os: 13 semanas, luego reevaluar.",
+      duration: "Circadiano: 2-4 semanas hasta ajuste. Jet lag: 3-5 d\xEDas. Mayores de 55 a\xF1os: 13 semanas, luego reevaluar.",
       contraindications: ["anticoagulantes", "embarazo", "lactancia", "enfermedades autoinmunes", "insomnio primario (no circadiano)"],
       phenotypeMatch: ["onset", "mixed"],
       excludeFromInsomniaProtocol: true,
@@ -2152,21 +2145,6 @@ var SomnoSalud = (() => {
       phenotypeMatch: ["maintenance"],
       reference: "Allen RP et al. Sleep. 2010;33(4):517-523."
     },
-    // === PARASOMNIAS: RBD ===
-    {
-      id: "rbd_melatonin",
-      name: "Melatonin for RBD (3-12mg)",
-      nameEs: "Melatonina para RBD",
-      category: "supplement",
-      priority: "primary",
-      evidenceLevel: "A",
-      description: "Para Trastorno de Conducta REM: melatonina 3-12mg. Restaura atonía REM, eficacia >80%.",
-      dosage: "3-12 mg antes de acostarse",
-      duration: "Continua",
-      contraindications: ["anticoagulantes"],
-      phenotypeMatch: ["maintenance"],
-      reference: "Gagnon JF et al. Neurology. 2006;67(12):2172-2176."
-    },
     // === CRONOFOTOTERAPIA: ASWPD ===
     {
       id: "circadian_evening_light",
@@ -2227,7 +2205,8 @@ var SomnoSalud = (() => {
       reference: "Ebben MR et al. Sleep Sci. 2014;7(1):29-35."
     }
   ];
-  function generateRecommendations(phenotype, blockedIds, hasAnxiety = false, hasDepression = false) {
+  function generateRecommendations(phenotype, blockedIds, csd8Total, hasAnxiety = false, hasDepression = false, ageYears) {
+    assertCSD8Total(csd8Total);
     if (phenotype === "none") {
       return {
         primary: [],
@@ -2241,7 +2220,9 @@ var SomnoSalud = (() => {
     const blockAll = blockedIds.includes("ALL");
     let applicable = TREATMENT_DB.filter((t) => {
       if (!t.phenotypeMatch.includes(phenotype)) return false;
-      if (t.excludeFromInsomniaProtocol) return false;
+      const melatoninByAge = t.id === "melatonin" && ageYears !== void 0 && ageYears > 55;
+      if (t.excludeFromInsomniaProtocol && !melatoninByAge) return false;
+      if (t.category === "supplement" && !(csd8Total >= CSD8_CUTOFFS.supplements)) return false;
       if (blockAll) return false;
       if (blockAllSupplements && t.category === "supplement") return false;
       if (blockedIds.includes(t.id)) return false;
@@ -2276,13 +2257,13 @@ var SomnoSalud = (() => {
   function evaluateFlags(inputs) {
     return [
       {
-        code: "RF-ISQ",
+        code: "RF-CSD8",
         name: "Insomnio severo",
-        description: "ISQ \u226522 indica insomnio cl\xEDnico severo (basado en ICSD-3)",
-        source: "ISQ",
-        value: inputs.isqTotal,
-        threshold: "\u226522",
-        triggered: inputs.isqTotal >= 22,
+        description: "CSD-8 \u226519 indica dificultad marcada para dormir",
+        source: "CSD-8",
+        value: inputs.csd8Total,
+        threshold: `\u2265${CSD8_CUTOFFS.severe}`,
+        triggered: inputs.csd8Total >= CSD8_CUTOFFS.severe,
         severity: "high"
       },
       {
@@ -2358,6 +2339,7 @@ var SomnoSalud = (() => {
     ];
   }
   function assessRisk(inputs) {
+    assertCSD8Total(inputs.csd8Total);
     const flags = evaluateFlags(inputs);
     const triggered = flags.filter((f) => f.triggered);
     const highCount = triggered.filter((f) => f.severity === "high").length;
@@ -2378,7 +2360,7 @@ var SomnoSalud = (() => {
     if (triggered.some((f) => f.code === "RF-AOS")) {
       referralReasons.push("Alto riesgo de AOS \u2192 derivar a medicina del sue\xF1o para polisomnograf\xEDa");
     }
-    if (triggered.some((f) => f.code === "RF-ISQ")) {
+    if (triggered.some((f) => f.code === "RF-CSD8")) {
       referralReasons.push("Insomnio severo \u2192 considerar derivaci\xF3n a especialista en sue\xF1o");
     }
     if (triggered.some((f) => f.code === "RF-ESS")) {
@@ -2407,7 +2389,7 @@ var SomnoSalud = (() => {
     const missing = [];
     const suggestions = [];
     const questionnaires = [
-      { has: data.hasISQ, name: "ISQ", pts: 10 },
+      { has: data.hasCSD8, name: "CSD-8", pts: 10 },
       { has: data.hasESS, name: "ESS", pts: 6 },
       { has: data.hasSTOPBANG, name: "STOP-BANG", pts: 6 },
       { has: data.hasEMQ, name: "EMQ", pts: 8 },
@@ -2424,7 +2406,7 @@ var SomnoSalud = (() => {
     });
     if (qMissing.length > 0) {
       qMissing.forEach((q) => missing.push(`Cuestionario ${q.name} no completado`));
-      if (!data.hasISQ) suggestions.push("Completar el ISQ es esencial para evaluar la severidad del insomnio");
+      if (!data.hasCSD8) suggestions.push("Completar el CSD-8 es esencial para evaluar la severidad del insomnio");
       if (!data.hasEMQ) suggestions.push("El EMQ es necesario para evaluar depresi\xF3n");
     }
     let sleepPts = 0;
@@ -2888,24 +2870,12 @@ var SomnoSalud = (() => {
     // ===================================================================
     // INSTRUMENTOS DE EVALUACIÓN VALIDADOS
     // ===================================================================
-    REF_ISQ: {
-      id: "REF_ISQ",
-      citation: "SomnoSalud-ISQ (Insomnia Screening Questionnaire, SomnoSalud original). Basado en ICSD-3. 7 ítems scored 0-4 (0-28 total).",
-      doi: void 0,
-      pmid: void 0,
-      usedBy: ["scoring/isq.ts", "engine/phenotype.ts"],
-      evidenceLevel: "A",
-      notes: "SomnoSalud-ISQ: instrumento original basado en criterios ICSD-3. Puntos de corte: 0-7 sin insomnio, 8-14 leve, 15-21 moderado, 22-28 severo."
-    },
-    // Referencia bibliográfica del Insomnia Severity Index (base teórica del ISQ)
-    REF_BASTIEN_2001: {
-      id: "REF_BASTIEN_2001",
-      citation: "Bastien CH, Valli\xE8res A, Morin CM. Validation of the Insomnia Severity Index as an outcome measure for insomnia research. Sleep Med. 2001;2(4):297-307.",
-      doi: "10.1016/S1389-9457(00)00065-4",
-      pmid: "11438246",
-      usedBy: ["scoring/isq.ts", "engine/phenotype.ts"],
-      evidenceLevel: "A",
-      notes: "Referencia bibliográfica: instrumento original validado para evaluación de severidad del insomnio. Base teórica para SomnoSalud-ISQ."
+    REF_CSD8: {
+      id: "REF_CSD8",
+      citation: "CSD-8, Cuestionario SomnoSalud de Descanso. Instrumento propio, no validado (8 \xEDtems 0-3, total 0-24).",
+      usedBy: ["scoring/csd8.ts", "engine/phenotype.ts", "engine/recommendations.ts", "engine/risk-integrator.ts"],
+      evidenceLevel: "C",
+      notes: "Cortes de criterio cl\xEDnico firmados por el Dr. Pablo Ferrero el 25/12/2026, sin estudio de validaci\xF3n: 0-6 sin problema relevante, 7-12 leve, 13-18 moderada, 19-24 marcada."
     },
     REF_ESS: {
       id: "REF_ESS",

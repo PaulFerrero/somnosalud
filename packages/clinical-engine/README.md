@@ -50,7 +50,7 @@ import {
 
 | Módulo | Responsabilidad |
 |---|---|
-| `src/scoring/` | CSD-8 (propio, no validado) e instrumentos validados (ISI sin uso en la evaluación, ESS, STOP-BANG, PHQ-9, GAD-7, DASS-21, BMI) |
+| `src/scoring/` | CSD-8 (propio, no validado) e instrumentos validados (ESS, STOP-BANG, PHQ-9, GAD-7, DASS-21, BMI) |
 | `src/safety/` | Reglas SAFE-010 a SAFE-040 (edad, embarazo, anticoagulantes) |
 | `src/engine/phenotype.ts` | Clasificación fenotipo insomnio (corte CSD-8 + criterios operativos) |
 | `src/engine/recommendations.ts` | Motor de recomendaciones con evidencia A/B/C |
@@ -77,7 +77,7 @@ import {
 ## Tests
 
 55+ tests unitarios cubriendo todos los módulos:
-- Scoring: CSD-8, ISI, ESS, STOP-BANG, PHQ-9, GAD-7, DASS-21, BMI
+- Scoring: CSD-8, ESS, STOP-BANG, PHQ-9, GAD-7, DASS-21, BMI
 - Safety: SAFE-010, SAFE-020, SAFE-040
 - Engine: phenotype, recommendations, risk-integrator, precision
 - Specialized: ema, parasomnias, circadian-disorders, rls, sahos-treatment, sleep-stages, narcolepsy, sleep-hygiene

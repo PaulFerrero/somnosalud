@@ -11,8 +11,9 @@
  * - Duerme/despierta 2-3h más tarde de lo deseado
  * - Cronotipo vespertino extremo
  * - LUZ MATUTINA ≥10000 lux × 30 min (ANTES que melatonina)
- * - Melatonina 0.5-3mg × 5-7 horas ANTES de la hora deseada de sueño
+ * - Melatonina 4 mg × 5-7 horas ANTES de la hora deseada de sueño
  * - TIMING > DOSIS (Auger et al. 2015)
+ * - Dosis de melatonina en todos los trastornos circadianos: 4 mg (decisión del Dr. Ferrero, 25/12/2026)
  *
  * ASWPD (Adelanto de Fase):
  * - Duerme/despierta 2-3h más temprano de lo deseado
@@ -25,12 +26,12 @@
  * - Ausencia de zeitgeber (luz estructurada, horarios)
  * - Dormir ~1h más tarde cada noche
  * - Tasimelteon 20mg (solo medicamento específico, requiere prescripción)
- * - Melatonina 0.5-10mg a la misma hora cada noche
+ * - Melatonina 4 mg a la misma hora cada noche
  *
  * ISWRD (Sueño-Vigilia Irregular):
  * - Múltiples episodios de sueño dispersos durante 24h
  * - Luz diurna 10000 lux, actividades/comidas a horarios fijos
- * - Melatonina 2-5mg
+ * - Melatonina 4 mg
  *
  * REFERENCIAS:
  * Auger RR, Burgess HJ, Emens JS, Dierkhising RA, Lee TM. Recommended light exposure
@@ -240,7 +241,7 @@ export function getCircadianRecommendations(
         timing: 'En el momento de despertar (o 30 min después) — ANTES de melatonina',
       },
       melatoninRegimen: {
-        dosage: '0.5-3 mg (dosis bajas más efectivas que altas)',
+        dosage: '4 mg',
         timing: '5-7 horas ANTES de la hora deseada de sueño',
         duration: '2-4 semanas hasta ajuste completo',
         notes: 'TIMING > DOSIS. Ejemplo: Si desea dormir a 23:00, tomar a las 16:00-18:00.',
@@ -266,7 +267,7 @@ export function getCircadianRecommendations(
         timing: '2-3 horas ANTES de la hora actual de acostarse',
       },
       melatoninRegimen: {
-        dosage: '0.5-3 mg',
+        dosage: '4 mg',
         timing: 'A la hora actual de acostarse (para mantener regularidad)',
         duration: 'Continua',
         notes: 'En ASWPD, melatonina sostiene fase pero no la atrasa significativamente. Luz vespertina es protagonista.',
@@ -293,7 +294,7 @@ export function getCircadianRecommendations(
         timing: 'Cada día a la MISMA hora (preferentemente matutina)',
       },
       melatoninRegimen: {
-        dosage: '0.5-10 mg (rango amplio)',
+        dosage: '4 mg',
         timing: 'Exactamente a la misma hora cada noche (ej: 21:00)',
         duration: 'Indefinida',
         notes: 'Melatonina actúa como zeitgeber artificial. Consistencia horaria es crítica.',
@@ -319,7 +320,7 @@ export function getCircadianRecommendations(
         timing: 'Consistentemente entre 8:00-10:00 cada mañana',
       },
       melatoninRegimen: {
-        dosage: '2-5 mg',
+        dosage: '4 mg',
         timing: '20:00-21:00 (antes de hora de acostarse deseada)',
         duration: 'Continua',
         notes: 'Objetivo: consolidar sueño nocturno y vigilia diurna.',

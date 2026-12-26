@@ -15,7 +15,6 @@
  * - Enactment de sueños, movimientos violentos
  * - CRITICAL: Screening para alfa-sinucleína
  * - Iranzo A et al. (Lancet Neurol 2013): >80% convierte a Parkinson/DLB/MSA en 10+ años
- * - Primera línea: Melatonina 3-12mg
  * - Modificación ambiental: seguridad
  * - Suspender/rotar SSRIs, SNRIs, beta-bloqueantes
  *
@@ -214,8 +213,7 @@ export function getParasomniasRecommendations(
       description:
         'Trastorno de Conducta REM: enactment de sueños (movimientos violentos, gritos, patadas) durante REM. CRÍTICO: >80% de RBD convierte a Parkinson/DLB/MSA en 10+ años (Iranzo 2013). Requiere screening para sinucleinopatía.',
       interventions: [
-        'PRIMERA LÍNEA: Melatonina 3-12mg antes de dormir (eficacia 70-80% en RBD)',
-        'Alternativa: Prazosina 1-5mg si melatonina no tolera (principalmente para TEPT+RBD)',
+        'Prazosina 1-5mg (principalmente para TEPT+RBD)',
         'Evaluar y tratar comorbidos: SAHOS, depresión, ansiedad',
         'SUSPENDER/ROTAR: SSRIs, SNRIs, beta-bloqueantes (pueden precipitar RBD)',
         'Screening urgente para sinucleinopatía: Parkinson, DLB, MSA',
@@ -227,11 +225,6 @@ export function getParasomniasRecommendations(
         'Usar protección (almohadas alrededor de la cama)',
         'Evitar posiciones que podrían causar caídas',
       ],
-      medicationConsiderations: {
-        firstLine: 'Melatonina (suplemento)',
-        dosage: '3-12 mg antes de dormir',
-        duration: 'Continua; reevaluar cada 3-6 meses',
-      },
       reference: 'Iranzo A et al. Lancet Neurol. 2013;12(5):443-453. DOI: 10.1016/S1474-4422(13)70038-8',
     },
     nightmares: {

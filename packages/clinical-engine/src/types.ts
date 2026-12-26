@@ -65,9 +65,6 @@ export interface CSD8Result {
   validated: false;
 }
 
-/** ISI: 7 ítems, cada uno 0-4 (ya no se usa en la evaluación) */
-export type ISIResponses = [number, number, number, number, number, number, number];
-
 /** ESS: 8 ítems, cada uno 0-3 */
 export type ESSResponses = [number, number, number, number, number, number, number, number];
 
@@ -97,20 +94,11 @@ export type DASS21Responses = [
 // RESULTADOS DE SCORING
 // ============================================================
 
-export type ISISeverity = 'no_insomnia' | 'subthreshold' | 'moderate' | 'severe';
 export type ESSSeverity = 'normal' | 'mild' | 'moderate' | 'severe';
 export type ApneaRisk = 'low' | 'intermediate' | 'high';
 export type PHQ9Severity = 'minimal' | 'mild' | 'moderate' | 'moderately_severe' | 'severe';
 export type GAD7Severity = 'minimal' | 'mild' | 'moderate' | 'severe';
 export type DASS21Severity = 'normal' | 'mild' | 'moderate' | 'severe' | 'extremely_severe';
-
-export interface ISIResult {
-  totalScore: number;     // 0-28
-  severity: ISISeverity;
-  severityLabel: string;  // español
-  itemScores: number[];
-  reference: string;
-}
 
 export interface ESSResult {
   totalScore: number;     // 0-24

@@ -123,14 +123,14 @@ const TREATMENT_DB: Recommendation[] = [
     category: 'supplement',
     priority: 'adjunctive',
     evidenceLevel: 'A',
-    description: 'Hormona reguladora del ritmo circadiano. NO indicada para el tratamiento del insomnio. Su uso se reserva para: (1) adelantar el ritmo circadiano (fase de sueño retrasada) y (2) manejo del jet lag. Excepción: en mayores de 55 años, un médico puede prescribir melatonina de liberación prolongada (2 mg) a modo de prueba (Lemoine P et al. J Sleep Res. 2007;16(4):372-380).',
-    dosage: '0.5-3 mg de liberación rápida (circadiano/jetlag) ó 2 mg de liberación prolongada (≥55 años, solo con prescripción médica)',
+    description: 'Hormona reguladora del ritmo circadiano. NO indicada para el tratamiento del insomnio. Su uso se reserva para: (1) adelantar el ritmo circadiano (fase de sueño retrasada) y (2) manejo del jet lag. Excepción: en mayores de 55 años se indica a dosis de 4 mg.',
+    dosage: '4 mg (solo trastornos circadianos, incluido jet lag, y mayores de 55 años)',
     timing: '30-60 minutos antes de la hora objetivo de sueño',
-    duration: 'Circadiano: 2-4 semanas hasta ajuste. Jet lag: 3-5 días. LP ≥55 años: 13 semanas, luego reevaluar.',
+    duration: 'Circadiano: 2-4 semanas hasta ajuste. Jet lag: 3-5 días. Mayores de 55 años: 13 semanas, luego reevaluar.',
     contraindications: ['anticoagulantes', 'embarazo', 'lactancia', 'enfermedades autoinmunes', 'insomnio primario (no circadiano)'],
     phenotypeMatch: ['onset', 'mixed'],
     excludeFromInsomniaProtocol: true,
-    reference: 'Ferracioli-Oda E et al. PLoS One. 2013;8(5):e63773. / Lemoine P et al. J Sleep Res. 2007;16(4):372-380. / AASM Clinical Practice Guideline, Auger RR et al. J Clin Sleep Med. 2015;11(10):1199-1236.',
+    reference: 'Ferracioli-Oda E et al. PLoS One. 2013;8(5):e63773. / Metaanálisis de dosis, PMID 38888087. / AASM Clinical Practice Guideline, Auger RR et al. J Clin Sleep Med. 2015;11(10):1199-1236.',
     marketplaceKeywords: ['melatonina', 'melatonin', 'suplemento sueño'],
   },
   {
@@ -193,13 +193,16 @@ const TREATMENT_DB: Recommendation[] = [
  * @param csd8Total - Total CSD-8 (0-24). Los suplementos aplican con más de 12 (corte firmado 25/12/2026)
  * @param hasAnxiety - GAD-7 ≥10 o DASS-21 ansiedad moderada+
  * @param hasDepression - PHQ-9 ≥10 o DASS-21 depresión moderada+
+ * @param ageYears - Edad. La melatonina entra al protocolo de insomnio solo en mayores de 55
+ *   (decisión del Dr. Ferrero, 25/12/2026); sin edad no se indica.
  */
 export function generateRecommendations(
   phenotype: InsomniaPhenotype,
   blockedIds: string[],
   csd8Total: number,
   hasAnxiety: boolean = false,
-  hasDepression: boolean = false
+  hasDepression: boolean = false,
+  ageYears?: number
 ): RecommendationSet {
   assertCSD8Total(csd8Total);
 
@@ -223,7 +226,9 @@ export function generateRecommendations(
 
     // Excluir tratamientos que NO aplican al protocolo de insomnio
     // (ej: melatonina → solo circadiano/jetlag, no insomnio general)
-    if (t.excludeFromInsomniaProtocol) return false;
+    // Única excepción: melatonina en mayores de 55 años
+    const melatoninByAge = t.id === 'melatonin' && ageYears !== undefined && ageYears > 55;
+    if (t.excludeFromInsomniaProtocol && !melatoninByAge) return false;
 
     // Suplementos solo con CSD-8 mayor a 12
     if (t.category === 'supplement' && !(csd8Total >= CSD8_CUTOFFS.supplements)) return false;

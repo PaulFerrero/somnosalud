@@ -35,7 +35,7 @@ const BANDS = [
   { max: 24, label: 'Dificultad marcada' },
 ];
 
-/** Frena totales ausentes, NaN o fuera de 0-24 (p. ej. un ISI viejo) antes de decidir conductas. */
+/** Frena totales ausentes, NaN o fuera de 0-24 (p. ej. un puntaje de la escala anterior, 0-28) antes de decidir conductas. */
 export function assertCSD8Total(total: number): void {
   if (!Number.isInteger(total) || total < 0 || total > 24) {
     throw new Error(`Total CSD-8 inválido: ${total}. Debe ser un entero entre 0 y 24`);

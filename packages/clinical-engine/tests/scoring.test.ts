@@ -15,7 +15,6 @@
 
 import { describe, test, expect } from 'vitest';
 import { scoreCSD8 } from '../src/scoring/csd8';
-import { scoreISI } from '../src/scoring/isi';
 import { scoreESS } from '../src/scoring/ess';
 import { scoreSTOPBANG } from '../src/scoring/stop-bang';
 import { scorePHQ9 } from '../src/scoring/phq9';
@@ -28,65 +27,11 @@ import {
 } from '../src/safety/rules';
 import { classifyInsomniaPhenotype } from '../src/engine/phenotype';
 import { generateRecommendations } from '../src/engine/recommendations';
+import { getCircadianRecommendations } from '../src/engine/circadian-disorders';
+import { getParasomniasRecommendations } from '../src/engine/parasomnias';
 import { assessRisk } from '../src/engine/risk-integrator';
 import { analyzeLabValue } from '../src/lab/parameters';
 import { analyzeVariant } from '../src/lab/genetics';
-
-// ═══════════════════════════════════════════════════════════════
-// ISI — Bastien et al. Sleep Med. 2001;2(4):297-307
-// ═══════════════════════════════════════════════════════════════
-
-describe('ISI Scoring (Bastien et al. 2001)', () => {
-  test('score 0 → no clinical insomnia', () => {
-    const r = scoreISI([0, 0, 0, 0, 0, 0, 0]);
-    expect(r.totalScore).toBe(0);
-    expect(r.severity).toBe('no_insomnia');
-  });
-
-  test('score 7 → upper bound of no insomnia', () => {
-    const r = scoreISI([1, 1, 1, 1, 1, 1, 1]);
-    expect(r.totalScore).toBe(7);
-    expect(r.severity).toBe('no_insomnia');
-  });
-
-  test('score 8 → subthreshold insomnia', () => {
-    const r = scoreISI([2, 1, 1, 1, 1, 1, 1]);
-    expect(r.totalScore).toBe(8);
-    expect(r.severity).toBe('subthreshold');
-  });
-
-  test('score 14 → upper bound subthreshold', () => {
-    const r = scoreISI([2, 2, 2, 2, 2, 2, 2]);
-    expect(r.totalScore).toBe(14);
-    expect(r.severity).toBe('subthreshold');
-  });
-
-  test('score 15 → moderate insomnia', () => {
-    const r = scoreISI([3, 2, 2, 2, 2, 2, 2]);
-    expect(r.totalScore).toBe(15);
-    expect(r.severity).toBe('moderate');
-  });
-
-  test('score 22 → severe insomnia', () => {
-    const r = scoreISI([4, 3, 3, 3, 3, 3, 3]);
-    expect(r.totalScore).toBe(22);
-    expect(r.severity).toBe('severe');
-  });
-
-  test('max score 28 → severe', () => {
-    const r = scoreISI([4, 4, 4, 4, 4, 4, 4]);
-    expect(r.totalScore).toBe(28);
-    expect(r.severity).toBe('severe');
-  });
-
-  test('rejects wrong number of items', () => {
-    expect(() => scoreISI([0, 0, 0] as any)).toThrow();
-  });
-
-  test('rejects out-of-range values', () => {
-    expect(() => scoreISI([0, 0, 5, 0, 0, 0, 0])).toThrow();
-  });
-});
 
 // ═══════════════════════════════════════════════════════════════
 // ESS — Johns MW. Sleep. 1991;14(6):540-545
@@ -455,6 +400,28 @@ describe('Recommendations Engine', () => {
     const r = generateRecommendations('onset', [], 16);
     const allRecs = [...r.primary, ...r.adjunctive, ...r.optional];
     expect(allRecs.some(rec => rec.id === 'melatonin')).toBe(false);
+  });
+
+  test('melatonina: solo mayores de 55, dosis 4 mg', () => {
+    const find = (age?: number, blocked: string[] = [], total = 16) =>
+      generateRecommendations('onset', blocked, total, false, false, age)
+        .adjunctive.find(rec => rec.id === 'melatonin');
+    expect(find()).toBeUndefined();
+    expect(find(55)).toBeUndefined();
+    expect(find(56)?.dosage).toMatch(/^4 mg/);
+    expect(find(70, ['melatonin'])).toBeUndefined();
+    expect(find(70, ['ALL_SUPPLEMENTS'])).toBeUndefined();
+    expect(find(70, [], 12)).toBeUndefined();
+  });
+
+  test('melatonina 4 mg en todos los trastornos circadianos', () => {
+    for (const d of ['dswpd', 'aswpd', 'non24', 'iswrd'] as const) {
+      expect(getCircadianRecommendations(d).melatoninRegimen?.dosage).toBe('4 mg');
+    }
+  });
+
+  test('trastorno de conducta REM sin melatonina', () => {
+    expect(JSON.stringify(getParasomniasRecommendations('rbd'))).not.toMatch(/melatonin/i);
   });
 
   test('blocked supplements → no supplements in results', () => {
