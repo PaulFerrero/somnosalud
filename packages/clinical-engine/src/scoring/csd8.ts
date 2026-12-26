@@ -1,8 +1,8 @@
 /**
  * CSD-8 — Cuestionario SomnoSalud de Descanso
  * Instrumento propio, NO validado. Firmados por el Dr. Pablo Ferrero el 25/12/2026 (criterio clínico,
- * sin estudio de validación): las bandas, insomnio desde 7 y suplementos desde 13.
- * NO firmado: bandera de riesgo severo desde 19.
+ * sin estudio de validación): las bandas, insomnio desde 7, suplementos desde 13
+ * y bandera de riesgo severo (sugiere derivar al especialista) desde 19.
  */
 
 export const CSD8_STEM = 'Pensá en los últimos 7 días. ¿Cuántas noches o días te pasó cada una de estas cosas?';
