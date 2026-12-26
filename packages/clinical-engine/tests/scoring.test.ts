@@ -444,6 +444,19 @@ describe('Recommendations Engine', () => {
     expect(t('CLOCK', 'T/C') + t('CLOCK', 'C/C') + t('PER2', 'G/G')).not.toMatch(/melatonin/i);
   });
 
+  test('RBD: tratamiento según guía AASM 2023, a valorar por el médico, sin dosis y con seguridad del dormitorio', () => {
+    const r = getParasomniasRecommendations('rbd');
+    const t = r.interventions.join(' ');
+    expect(t).toMatch(/AASM 2023/);
+    expect(t).toMatch(/clonazepam/i);
+    expect(t).toMatch(/pramipexol/i);
+    expect(t).toMatch(/rivastigmina/i);
+    expect(t).toMatch(/a valorar por el médico/i);
+    expect(t).not.toMatch(/\d+\s?mg/i);
+    expect(r.environmentalModifications.length).toBeGreaterThan(0);
+    expect(r.reference).toMatch(/36515157/);
+  });
+
   test('trastorno de conducta REM sin melatonina', () => {
     expect(JSON.stringify(getParasomniasRecommendations('rbd'))).not.toMatch(/melatonin/i);
   });

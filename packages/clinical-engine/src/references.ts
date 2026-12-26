@@ -287,6 +287,26 @@ export const REFERENCES: Record<string, ScientificReference> = {
     notes: 'Landmark paper: >80% RBD progresa a sinucleinopatía (Parkinson/DLB/MSA) en 10+ años. CRITICAL para screening (Iranzo et al. Lancet Neurol 2013).',
   },
 
+  REF_RBD_AASM_GUIDELINE: {
+    id: 'REF_RBD_AASM_GUIDELINE',
+    citation: 'Howell M, Avidan AY, Foldvary-Schaefer N, et al. Management of REM sleep behavior disorder: an American Academy of Sleep Medicine clinical practice guideline. J Clin Sleep Med. 2023;19(4):759-768.',
+    doi: '10.5664/jcsm.10424',
+    pmid: '36515157',
+    usedBy: ['engine/parasomnias.ts'],
+    evidenceLevel: 'A',
+    notes: 'Guía AASM 2023 de tratamiento del RBD en adultos: declaración de buena práctica (entorno seguro) y 9 recomendaciones, todas condicionales (clonazepam, pramipexol, rivastigmina transdérmica en deterioro cognitivo leve o Parkinson, suspender fármaco inductor; no usar estimulación cerebral profunda). La app solo informa al médico, sin dosis.',
+  },
+
+  REF_RBD_AASM_SR: {
+    id: 'REF_RBD_AASM_SR',
+    citation: 'Howell M, Avidan AY, Foldvary-Schaefer N, et al. Management of REM sleep behavior disorder: an American Academy of Sleep Medicine systematic review, meta-analysis, and GRADE assessment. J Clin Sleep Med. 2023;19(4):769-810.',
+    doi: '10.5664/jcsm.10426',
+    pmid: '36515150',
+    usedBy: ['engine/parasomnias.ts'],
+    evidenceLevel: 'A',
+    notes: 'Revisión sistemática y metaanálisis con GRADE que respalda la guía AASM 2023 (4.690 estudios identificados, 148 con datos analizables, 45 intervenciones).',
+  },
+
   // ===================================================================
   // TRASTORNOS CIRCADIANOS
   // ===================================================================

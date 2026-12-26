@@ -213,9 +213,10 @@ export function getParasomniasRecommendations(
       description:
         'Trastorno de Conducta REM: enactment de sueños (movimientos violentos, gritos, patadas) durante REM. CRÍTICO: >80% de RBD convierte a Parkinson/DLB/MSA en 10+ años (Iranzo 2013). Requiere screening para sinucleinopatía.',
       interventions: [
-        'Prazosina 1-5mg (principalmente para TEPT+RBD)',
+        'A valorar por el médico (guía AASM 2023, recomendaciones condicionales, no fuertes): en RBD aislado, clonazepam o pramipexol frente a no tratar; rivastigmina transdérmica si además hay deterioro cognitivo leve. En RBD secundario a una enfermedad: clonazepam, o rivastigmina transdérmica si hay enfermedad de Parkinson. La guía no recomienda la estimulación cerebral profunda para tratar el RBD. La elección y la dosis las define el médico; la app no las indica',
+        'RBD inducido por fármacos: la guía AASM 2023 sugiere (condicional) suspender el fármaco responsable en lugar de continuarlo; a valorar por el médico (no suspender por cuenta propia)',
         'Evaluar y tratar comorbidos: SAHOS, depresión, ansiedad',
-        'SUSPENDER/ROTAR: SSRIs, SNRIs, beta-bloqueantes (pueden precipitar RBD)',
+        'Fármacos que pueden precipitar RBD (antidepresivos ISRS/IRSN, betabloqueantes): a revisar con el médico, sin suspenderlos por cuenta propia',
         'Screening urgente para sinucleinopatía: Parkinson, DLB, MSA',
       ],
       environmentalModifications: [
@@ -225,7 +226,8 @@ export function getParasomniasRecommendations(
         'Usar protección (almohadas alrededor de la cama)',
         'Evitar posiciones que podrían causar caídas',
       ],
-      reference: 'Iranzo A et al. Lancet Neurol. 2013;12(5):443-453. DOI: 10.1016/S1474-4422(13)70038-8',
+      reference:
+        'Howell M et al. AASM clinical practice guideline (RBD). J Clin Sleep Med. 2023;19(4):759-768. DOI: 10.5664/jcsm.10424. PMID 36515157. Revisión sistemática: PMID 36515150. Iranzo A et al. Lancet Neurol. 2013;12(5):443-453. DOI: 10.1016/S1474-4422(13)70038-8',
     },
     nightmares: {
       diagnosis: 'nightmares',
